@@ -35,6 +35,8 @@ export interface ChatDelta {
 
 /** Everything the app needs from an LLM API. Implement this to support a new kind of provider. */
 export interface ProviderAdapter {
+  /** Rejects when the key is not valid, for APIs whose model list is public. */
+  checkKey?(endpoint: Endpoint, signal?: AbortSignal): Promise<void>;
   listModels(endpoint: Endpoint, signal?: AbortSignal): Promise<ModelInfo[]>;
   streamChat(
     endpoint: Endpoint,
