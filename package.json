@@ -5,7 +5,7 @@
   "description": "A chat interface for any OpenAI-compatible API. Bring your own key or server.",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,10 @@
     "lint:fix": "oxlint --type-aware --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
@@ -26,18 +29,25 @@
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fake-indexeddb": "^6.2.9",
     "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
     "oxlint": "^1.100.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs}": [

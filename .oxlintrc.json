@@ -1,8 +1,15 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "nextjs", "import"],
-  "categories": { "correctness": "error", "suspicious": "error" },
-  "env": { "browser": true, "node": true, "es2024": true },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
   "rules": {
     "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
@@ -12,7 +19,13 @@
     "react/exhaustive-deps": "error",
     "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": "off",
-    "eslint/no-console": ["error", { "allow": ["warn", "error"] }]
+    "eslint/no-console": [
+      "error",
+      {
+        "allow": ["warn", "error"]
+      }
+    ],
+    "typescript/consistent-return": "off"
   },
   "ignorePatterns": [
     ".next",
@@ -22,5 +35,13 @@
     "test-results",
     "cli/app",
     "next-env.d.ts"
+  ],
+  "overrides": [
+    {
+      "files": ["tests/**", "**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    }
   ]
 }
