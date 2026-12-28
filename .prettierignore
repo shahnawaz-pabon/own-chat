@@ -1,0 +1,12 @@
+.next
+out
+coverage
+playwright-report
+test-results
+cli/app
+package-lock.json
+next-env.d.ts
+CHANGELOG.md
+.claude
+CLAUDE.md
+CLAUDE.local.md
