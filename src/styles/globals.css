@@ -1,1 +1,162 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* Patchbay: warm grey panels, signal orange, condensed labels, one coloured cable per model. */
+
+:root {
+  color-scheme: light dark;
+
+  --rack: light-dark(#d5d1c9, #131210);
+  --panel: light-dark(#e8e5df, #1c1b18);
+  --surface: light-dark(#f7f6f3, #272521);
+  --line: light-dark(#c3bdb2, #3b3731);
+  --line-strong: light-dark(#797165, #82796c);
+  --ink: light-dark(#211f1b, #ece8df);
+  --muted: light-dark(#554f45, #b0a89b);
+  --signal: light-dark(#bd3f0b, #ff8a4c);
+  --signal-ink: light-dark(#ffffff, #1d0f06);
+  --signal-text: light-dark(#9c3508, #ff9f6b);
+  --danger: light-dark(#a3211a, #ff9d94);
+  --ok: light-dark(#1f6b3a, #7fd49a);
+
+  --cable-1: light-dark(#d9500f, #ff8a4c);
+  --cable-2: light-dark(#0f7f86, #4cc3c9);
+  --cable-3: light-dark(#a87400, #f0c04a);
+  --cable-4: light-dark(#7a4fc4, #b699f2);
+  --cable-5: light-dark(#c02f56, #f5849f);
+  --cable-6: light-dark(#2d67c9, #82adf5);
+
+  --code-text: light-dark(#211f1b, #ece8df);
+  --code-comment: light-dark(#665f54, #a0978a);
+  --code-keyword: light-dark(#9c3508, #ff9f6b);
+  --code-string: light-dark(#1f6438, #8fd6a5);
+  --code-number: light-dark(#7a3fb0, #c7aef5);
+  --code-function: light-dark(#1d55ab, #92b8f7);
+  --code-type: light-dark(#0b666c, #6cd0d5);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-rack: var(--rack);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-text: var(--signal-text);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  --ease-plug: cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--rack);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--signal);
+    color: var(--signal-ink);
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Condensed panel lettering, like the printing beside a socket. */
+@utility label {
+  font-stretch: 78%;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+@keyframes plug-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes signal {
+  to {
+    background-position: 0 -24px;
+  }
+}
+
+@utility cable-draw {
+  stroke-dasharray: 1;
+  animation: plug-in 450ms ease-out both;
+}
+
+/* A cable carrying a signal, shown while a reply streams in. */
+@utility cable-live {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--cable) 0 14px,
+    color-mix(in srgb, var(--cable) 35%, transparent) 14px 24px
+  );
+  background-size: 100% 24px;
+  animation: signal 500ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}
