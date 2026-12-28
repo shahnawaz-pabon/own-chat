@@ -1,11 +1,9 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface ScrollAreaProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 export function ScrollArea({ children }: ScrollAreaProps) {
-    return (
-        <div className="overflow-y-auto flex-1">{children}</div>
-    );
+  return <div className="flex-1 overflow-y-auto">{children}</div>;
 }
