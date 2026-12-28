@@ -1,6 +1,6 @@
 /**
  * A small OpenAI-compatible server for tests. The last user message picks the behaviour:
- * "/error 429", "/slow", "/reasoning", "/markdown", "/break" and "/echo". Anything else gets a greeting.
+ * "/error 429", "/slow", "/reasoning", "/think", "/markdown", "/break" and "/echo". Anything else gets a greeting.
  */
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -80,6 +80,8 @@ export function createMockServer() {
     if (prompt.startsWith("/echo")) answer = JSON.stringify({ messages, options });
     if (prompt.startsWith("/slow")) answer = "tick ".repeat(200);
     if (prompt.startsWith("/reasoning")) send({ reasoning: "Thinking about it." });
+
+    if (prompt.startsWith("/think")) answer = `<think>Tagged thought.</think>${answer}`;
 
     for (const [index, piece] of (answer.match(/[\s\S]{1,12}/g) ?? []).entries()) {
       if (response.destroyed) return;

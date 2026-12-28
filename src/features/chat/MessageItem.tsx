@@ -9,6 +9,7 @@ import { cableColor, Jack } from "@/components/ui/Jack";
 import { Markdown } from "@/features/markdown/Markdown";
 import type { Message } from "@/lib/chat";
 import { useChats } from "@/state/chats";
+import { Reasoning } from "./Reasoning";
 import { PromptInput } from "./PromptInput";
 
 interface MessageItemProps {
@@ -93,8 +94,13 @@ function AssistantMessage({ chatId, message, busy }: MessageItemProps) {
 
   return (
     <div className="space-y-3">
+      {message.reasoning && (
+        <Reasoning text={message.reasoning} thinking={live && !message.content} />
+      )}
       {message.content && <Markdown>{message.content}</Markdown>}
-      {live && !message.content && <p className="text-muted">Waiting for the first words…</p>}
+      {live && !message.content && !message.reasoning && (
+        <p className="text-muted">Waiting for the first words…</p>
+      )}
       {message.status === "stopped" && (
         <p className="text-sm text-muted">You stopped this reply.</p>
       )}

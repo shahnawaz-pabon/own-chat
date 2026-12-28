@@ -93,3 +93,22 @@ test("renders Markdown, math and code with separate copy buttons", async ({ page
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("second = 2");
   expect(await page.evaluate(() => "__pwned" in window)).toBe(false);
 });
+
+for (const [command, thought] of [
+  ["/reasoning", "Thinking about it."],
+  ["/think", "Tagged thought."],
+] as const) {
+  test(`shows reasoning apart from the answer and never sends it back: ${command}`, async ({
+    page,
+  }) => {
+    await send(page, command);
+    const reply = replies(page).first();
+    await expect(reply).toContainText("Hello from the mock model.");
+    await expect(reply).not.toContainText(thought);
+    await reply.getByRole("button", { name: "Reasoning" }).click();
+    await expect(reply).toContainText(thought);
+    await send(page, "/echo");
+    await expect(replies(page).last()).toContainText("Hello from the mock model.");
+    await expect(replies(page).last()).not.toContainText(thought);
+  });
+}
