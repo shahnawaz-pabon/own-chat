@@ -1,0 +1,154 @@
+import { create } from "zustand";
+import {
+  createChat,
+  createMessage,
+  titleFrom,
+  toApiMessages,
+  type Chat,
+  type Message,
+} from "@/lib/chat";
+import { explain } from "@/lib/errors";
+import { connect, useConnections } from "./connections";
+
+/** How often streamed text is drawn. Faster than this costs work without looking smoother. */
+const DRAW_INTERVAL = 60;
+
+interface ChatStore {
+  chats: Chat[];
+  /** Null while a new, still empty chat is shown. */
+  currentId: string | null;
+  /** The chats that are receiving a reply. */
+  streaming: ReadonlySet<string>;
+  open: (id: string | null) => void;
+  send: (text: string) => void;
+  stop: (chatId: string) => void;
+  /** Replaces a reply, and everything after it, with a new one. */
+  regenerate: (chatId: string, messageId: string) => void;
+  /** Changes a sent message and continues the chat from there. */
+  edit: (chatId: string, messageId: string, text: string) => void;
+}
+
+const controllers = new Map<string, AbortController>();
+
+const activeConnection = () => {
+  const { connections, activeId } = useConnections.getState();
+  return connections.find(({ id }) => id === activeId);
+};
+
+export const useChats = create<ChatStore>()((set, get) => {
+  const find = (id: string) => get().chats.find((chat) => chat.id === id);
+
+  const update = (id: string, change: (chat: Chat) => Chat) =>
+    set(({ chats }) => ({ chats: chats.map((chat) => (chat.id === id ? change(chat) : chat)) }));
+
+  const updateMessage = (chatId: string, messageId: string, fields: Partial<Message>) =>
+    update(chatId, (chat) => ({
+      ...chat,
+      messages: chat.messages.map((message) =>
+        message.id === messageId ? { ...message, ...fields } : message,
+      ),
+    }));
+
+  /** Asks the model to continue the chat and streams its reply into a new message. */
+  const reply = async (chatId: string) => {
+    const chat = find(chatId);
+    const connection = activeConnection();
+    if (!chat || !connection || controllers.has(chatId)) return;
+
+    const controller = new AbortController();
+    controllers.set(chatId, controller);
+    const message = createMessage("assistant", { model: chat.model, status: "streaming" });
+    update(chatId, (current) => ({
+      ...current,
+      updatedAt: Date.now(),
+      messages: [...current.messages, message],
+    }));
+    set(({ streaming }) => ({ streaming: new Set(streaming).add(chatId) }));
+
+    let content = "";
+    let truncated = false;
+    let drawnAt = 0;
+    let result: Partial<Message> = { status: undefined };
+
+    try {
+      const { adapter, endpoint } = connect(connection);
+      const request = { model: chat.model, messages: toApiMessages(chat) };
+      for await (const delta of adapter.streamChat(endpoint, request, controller.signal)) {
+        content += delta.text ?? "";
+        truncated ||= delta.finishReason === "length";
+        if (Date.now() - drawnAt >= DRAW_INTERVAL) {
+          drawnAt = Date.now();
+          updateMessage(chatId, message.id, { content });
+        }
+      }
+    } catch (error) {
+      result = controller.signal.aborted
+        ? { status: "stopped" }
+        : {
+            status: "failed",
+            failure: await explain(error, connection),
+          };
+    } finally {
+      controllers.delete(chatId);
+      updateMessage(chatId, message.id, { content, truncated: truncated || undefined, ...result });
+      set(({ streaming }) => {
+        const next = new Set(streaming);
+        next.delete(chatId);
+        return { streaming: next };
+      });
+    }
+  };
+
+  /** Cuts the chat at a message, optionally adding a changed version of it, then asks again. */
+  const restart = (chatId: string, messageId: string, replacement: Message[]) => {
+    if (controllers.has(chatId)) return;
+    update(chatId, (chat) => {
+      const index = chat.messages.findIndex(({ id }) => id === messageId);
+      return index < 0
+        ? chat
+        : { ...chat, messages: [...chat.messages.slice(0, index), ...replacement] };
+    });
+    void reply(chatId);
+  };
+
+  return {
+    chats: [],
+    currentId: null,
+    streaming: new Set(),
+
+    open: (currentId) => set({ currentId }),
+
+    send: (text) => {
+      const connection = activeConnection();
+      const { currentId } = get();
+      if (!connection || !text.trim() || (currentId && controllers.has(currentId))) return;
+      const chat = (currentId && find(currentId)) || createChat(connection.model);
+      const next: Chat = {
+        ...chat,
+        title: chat.messages.length ? chat.title : titleFrom(text),
+        updatedAt: Date.now(),
+        messages: [...chat.messages, createMessage("user", { content: text.trim() })],
+      };
+      set(({ chats }) => ({
+        chats: [next, ...chats.filter(({ id }) => id !== chat.id)],
+        currentId: chat.id,
+      }));
+      void reply(chat.id);
+    },
+
+    stop: (chatId) => controllers.get(chatId)?.abort(),
+
+    regenerate: (chatId, messageId) => restart(chatId, messageId, []),
+
+    edit: (chatId, messageId, text) => {
+      const original = find(chatId)?.messages.find(({ id }) => id === messageId);
+      if (!original || !text.trim()) return;
+      restart(chatId, messageId, [
+        createMessage("user", { ...original, content: text.trim(), createdAt: Date.now() }),
+      ]);
+    },
+  };
+});
+
+export const useCurrentChat = () =>
+  useChats(({ chats, currentId }) => chats.find(({ id }) => id === currentId));

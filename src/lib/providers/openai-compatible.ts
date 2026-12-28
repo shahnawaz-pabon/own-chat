@@ -1,6 +1,7 @@
 import { readEvents } from "../stream/sse";
 import {
   ApiError,
+  InterruptedError,
   type ChatDelta,
   type ChatRequest,
   type Endpoint,
@@ -88,6 +89,15 @@ function toDelta(event: unknown): ChatDelta | null {
   };
 }
 
+async function* readReply(body: ReadableStream<Uint8Array>, signal?: AbortSignal) {
+  try {
+    yield* readEvents(body);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new InterruptedError("The connection broke", { cause: error });
+  }
+}
+
 export const openAICompatible: ProviderAdapter = {
   async listModels(endpoint, signal) {
     const response = await check(
@@ -121,7 +131,7 @@ export const openAICompatible: ProviderAdapter = {
     if (!response.body) return;
 
     let finished = false;
-    for await (const data of readEvents(response.body)) {
+    for await (const data of readReply(response.body, signal)) {
       if (data === "[DONE]") return;
       const event = parseJson(data);
       const failure = errorMessage(event);
@@ -136,7 +146,7 @@ export const openAICompatible: ProviderAdapter = {
       }
     }
     // A stream that ends without a finish signal was cut off, not completed.
-    if (!finished) throw new TypeError("The connection closed before the reply was complete");
+    if (!finished) throw new InterruptedError("The stream ended early");
   },
 };
 

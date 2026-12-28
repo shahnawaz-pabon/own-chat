@@ -1,5 +1,5 @@
 import { PRESETS, type PresetId } from "./providers/presets";
-import { ApiError } from "./providers/types";
+import { ApiError, InterruptedError } from "./providers/types";
 
 export type FailureKind =
   | "offline"
@@ -34,8 +34,6 @@ export interface Failure {
 export interface FailureContext {
   preset: PresetId;
   baseUrl: string;
-  /** Part of the reply had already arrived. */
-  started?: boolean;
 }
 
 /** Facts about the page and the network, separated so the rules can be tested. */
@@ -89,13 +87,6 @@ export function explainNetworkFailure(context: FailureContext, facts: NetworkFac
   const scope = scopeOf(baseUrl);
   const fromHttps = facts.pageOrigin.startsWith("https:");
 
-  if (context.started) {
-    return {
-      kind: "interrupted",
-      title: "The connection dropped before the reply finished",
-      help: "The text so far is saved. Regenerate to get a complete reply.",
-    };
-  }
   if (!facts.online && scope !== "loopback") {
     return {
       kind: "offline",
@@ -259,6 +250,13 @@ async function isReachable(baseUrl: string): Promise<boolean> {
 
 export async function explain(error: unknown, context: FailureContext): Promise<Failure> {
   if (error instanceof ApiError) return explainApiError(error, context.preset);
+  if (error instanceof InterruptedError) {
+    return {
+      kind: "interrupted",
+      title: "The connection dropped before the reply finished",
+      help: "Any text that arrived is kept. Try again to get a complete reply.",
+    };
+  }
   if (error instanceof SyntaxError) {
     return {
       kind: "unknown",
@@ -266,9 +264,10 @@ export async function explain(error: unknown, context: FailureContext): Promise<
       help: "Check the server address. It usually ends in /v1.",
     };
   }
-  const [reachable, localNetworkDenied] = context.started
-    ? [false, false]
-    : await Promise.all([isReachable(context.baseUrl), isLocalNetworkDenied()]);
+  const [reachable, localNetworkDenied] = await Promise.all([
+    isReachable(context.baseUrl),
+    isLocalNetworkDenied(),
+  ]);
   return explainNetworkFailure(context, {
     online: navigator.onLine,
     pageOrigin: location.origin,

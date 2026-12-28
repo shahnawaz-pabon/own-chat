@@ -2,7 +2,7 @@
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { normalizeBaseUrl, openAICompatible } from "@/lib/providers/openai-compatible";
-import { ApiError, type ChatDelta } from "@/lib/providers/types";
+import { ApiError, InterruptedError, type ChatDelta } from "@/lib/providers/types";
 import { createMockServer } from "../mock-llm.mjs";
 
 const server = createMockServer();
@@ -55,7 +55,7 @@ describe("openAICompatible", () => {
   });
 
   it("fails when the connection drops mid-reply", async () => {
-    await expect(Array.fromAsync(chat("/break"))).rejects.toThrow();
+    await expect(Array.fromAsync(chat("/break"))).rejects.toBeInstanceOf(InterruptedError);
   });
 
   it("stops when aborted", async () => {

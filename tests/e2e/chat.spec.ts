@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+import { composer, openConnected, replies, send } from "./helpers";
+
+test.beforeEach(({ page }) => openConnected(page));
+
+test("streams a reply and sends the whole conversation", async ({ page }) => {
+  await send(page, "First question");
+  await expect(replies(page).last()).toContainText("Hello from the mock model.");
+  await send(page, "/echo");
+  const echo = replies(page).last();
+  await expect(echo).toContainText("First question");
+  await expect(echo).toContainText("Hello from the mock model.");
+});
+
+test("stopping keeps the text so far", async ({ page }) => {
+  await send(page, "/slow");
+  await expect(replies(page).last()).toContainText("tick");
+  await composer(page).fill("Not yet");
+  await composer(page).press("Enter");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(replies(page).last()).toContainText("You stopped this reply.");
+  await expect(replies(page).last()).toContainText("tick");
+  await expect(composer(page)).toHaveValue("Not yet");
+});
+
+test("regenerates a reply", async ({ page }) => {
+  await send(page, "Hi");
+  await page.getByRole("button", { name: "Regenerate" }).click();
+  await expect(replies(page)).toHaveCount(1);
+  await expect(replies(page).last()).toContainText("Hello from the mock model.");
+});
+
+test("editing a message replaces what came after it", async ({ page }) => {
+  await send(page, "One");
+  await expect(page.getByRole("button", { name: "Regenerate" })).toBeVisible();
+  await send(page, "Two");
+  await expect(page.getByRole("button", { name: "Regenerate" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  await page.getByRole("textbox", { name: "Edit message" }).fill("One, changed");
+  await page.getByRole("textbox", { name: "Edit message" }).press("Enter");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("article").first()).toContainText("One, changed");
+});
+
+test("Enter does not send while composing text", async ({ page }) => {
+  await composer(page).fill("にほん");
+  await composer(page).dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await composer(page).press("Shift+Enter");
+  await expect(page.getByRole("article")).toHaveCount(0);
+});
+
+test("scrolling up while a reply arrives is respected", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 420 });
+  await send(page, "/slow");
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  await expect
+    .poll(() => conversation.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBeGreaterThan(80);
+  await conversation.hover();
+  await page.mouse.wheel(0, -2000);
+  await expect(page.getByRole("button", { name: "Latest" })).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await conversation.evaluate((el) => el.scrollTop)).toBeLessThan(5);
+  await page.getByRole("button", { name: "Latest" }).click();
+  await expect(page.getByRole("button", { name: "Latest" })).toBeHidden();
+});
+
+test("explains failures and offers another try", async ({ page }) => {
+  await send(page, "/error 429");
+  await expect(replies(page)).toContainText("You have reached a rate limit");
+  await expect(replies(page)).toContainText("Try again in 7 seconds.");
+  await expect(replies(page).getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test("keeps the text when the connection drops", async ({ page }) => {
+  await send(page, "/break");
+  await expect(replies(page)).toContainText("The connection dropped before the reply finished");
+  await expect(replies(page)).toContainText("Hello from");
+});
