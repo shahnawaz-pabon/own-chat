@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "own-chat-demo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": false },
+  "vars": {
+    // The addresses that may use the demo, separated by commas.
+    "ALLOWED_ORIGINS": "https://shahnawaz-pabon.github.io",
+    // Messages per day for all visitors together. Keep this below your OpenRouter limit for free
+    // models, which is 50 a day, or 1000 after buying credit once.
+    "DAILY_LIMIT": "45",
+    "MAX_TOKENS": "1024",
+    "MAX_BODY_BYTES": "32768",
+  },
+  // Messages per minute for one visitor. The period can be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "VISITOR_LIMIT", "namespace_id": "4141", "simple": { "limit": 5, "period": 60 } },
+  ],
+  "durable_objects": { "bindings": [{ "name": "DAILY_COUNT", "class_name": "DailyCount" }] },
+  "exports": { "DailyCount": { "type": "durable-object", "storage": "sqlite" } },
+}

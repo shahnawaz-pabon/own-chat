@@ -1,10 +1,10 @@
 "use client";
 
 import { Jack } from "@/components/ui/Jack";
-import { PRESET_IDS, PRESETS, type PresetId } from "@/lib/providers/presets";
+import { OFFERED_PRESETS, PRESETS, type PresetId } from "@/lib/providers/presets";
 
 const ROW = 72;
-const HEIGHT = ROW * PRESET_IDS.length;
+const HEIGHT = ROW * OFFERED_PRESETS.length;
 
 interface PresetPickerProps {
   value: PresetId;
@@ -13,7 +13,7 @@ interface PresetPickerProps {
 
 /** A patch panel: a cable runs from "You" to the chosen provider. */
 export function PresetPicker({ value, onChange }: PresetPickerProps) {
-  const index = PRESET_IDS.indexOf(value);
+  const index = OFFERED_PRESETS.indexOf(value);
   const end = ROW * (index + 0.5);
   const color = `var(--cable-${index + 1})`;
 
@@ -42,7 +42,7 @@ export function PresetPicker({ value, onChange }: PresetPickerProps) {
           />
         </svg>
         <div className="min-w-0 flex-1">
-          {PRESET_IDS.map((id, row) => (
+          {OFFERED_PRESETS.map((id, row) => (
             <label
               key={id}
               className="flex h-18 cursor-pointer items-center gap-3 rounded-md pr-3 hover:bg-ink/5 has-focus-visible:outline-2 has-focus-visible:outline-signal"

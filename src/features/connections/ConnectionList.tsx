@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Jack } from "@/components/ui/Jack";
-import type { PresetId } from "@/lib/providers/presets";
+import { OFFERED_PRESETS, type PresetId } from "@/lib/providers/presets";
 import { useConnections } from "@/state/connections";
 import { ConnectionForm } from "./ConnectionForm";
 import { PresetPicker } from "./PresetPicker";
@@ -12,7 +12,7 @@ import { PresetPicker } from "./PresetPicker";
 export function ConnectionList() {
   const { connections, activeId, activate, remove } = useConnections();
   const [editing, setEditing] = useState<string | null>(null);
-  const [preset, setPreset] = useState<PresetId>("openrouter");
+  const [preset, setPreset] = useState<PresetId>(OFFERED_PRESETS[0] ?? "custom");
   const stop = () => setEditing(null);
 
   if (editing === "new") {

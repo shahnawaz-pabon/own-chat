@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Type-aware linting needs the Worker's types.
+      - run: npm ci --prefix worker
       - run: npm run lint
       - run: npm run format:check
 
@@ -135,3 +137,22 @@ jobs:
           cache-to: type=gha,mode=max
       - run: tests/docker.sh own-chat:test
       - run: docker compose --profile ollama config --quiet
+
+  worker:
+    name: Demo Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npx wrangler deploy --dry-run

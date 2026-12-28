@@ -10,3 +10,5 @@ CHANGELOG.md
 .claude
 CLAUDE.md
 CLAUDE.local.md
+worker/package-lock.json
+worker/.wrangler
