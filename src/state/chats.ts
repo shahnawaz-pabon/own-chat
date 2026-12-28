@@ -8,6 +8,7 @@ import {
   type Message,
 } from "@/lib/chat";
 import { explain } from "@/lib/errors";
+import { splitThinking } from "@/lib/stream/think";
 import { connect, useConnections } from "./connections";
 
 /** How often streamed text is drawn. Faster than this costs work without looking smoother. */
@@ -65,7 +66,13 @@ export const useChats = create<ChatStore>()((set, get) => {
     }));
     set(({ streaming }) => ({ streaming: new Set(streaming).add(chatId) }));
 
-    let content = "";
+    let raw = "";
+    let separate = "";
+    /** Reasoning arrives in its own field or inside the reply, depending on the server. */
+    const written = () => {
+      const { reasoning, answer } = splitThinking(raw);
+      return { content: answer, reasoning: separate + reasoning || undefined };
+    };
     let truncated = false;
     let drawnAt = 0;
     let result: Partial<Message> = { status: undefined };
@@ -74,11 +81,12 @@ export const useChats = create<ChatStore>()((set, get) => {
       const { adapter, endpoint } = connect(connection);
       const request = { model: chat.model, messages: toApiMessages(chat) };
       for await (const delta of adapter.streamChat(endpoint, request, controller.signal)) {
-        content += delta.text ?? "";
+        raw += delta.text ?? "";
+        separate += delta.reasoning ?? "";
         truncated ||= delta.finishReason === "length";
         if (Date.now() - drawnAt >= DRAW_INTERVAL) {
           drawnAt = Date.now();
-          updateMessage(chatId, message.id, { content });
+          updateMessage(chatId, message.id, written());
         }
       }
     } catch (error) {
@@ -90,7 +98,11 @@ export const useChats = create<ChatStore>()((set, get) => {
           };
     } finally {
       controllers.delete(chatId);
-      updateMessage(chatId, message.id, { content, truncated: truncated || undefined, ...result });
+      updateMessage(chatId, message.id, {
+        ...written(),
+        truncated: truncated || undefined,
+        ...result,
+      });
       set(({ streaming }) => {
         const next = new Set(streaming);
         next.delete(chatId);

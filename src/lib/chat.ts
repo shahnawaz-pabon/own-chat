@@ -6,6 +6,8 @@ export interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** What the model wrote while thinking. It is shown but never sent back. */
+  reasoning?: string;
   createdAt: number;
   /** The model that wrote this reply. */
   model?: string;
