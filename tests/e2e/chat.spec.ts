@@ -79,3 +79,17 @@ test("keeps the text when the connection drops", async ({ page }) => {
   await expect(replies(page)).toContainText("The connection dropped before the reply finished");
   await expect(replies(page)).toContainText("Hello from");
 });
+
+test("renders Markdown, math and code with separate copy buttons", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await send(page, "/markdown");
+  const reply = replies(page).last();
+  await expect(reply.getByRole("table")).toBeVisible();
+  await expect(reply.locator(".katex")).toHaveCount(2);
+  const buttons = reply.getByRole("button", { name: "Copy code" });
+  await expect(buttons).toHaveCount(2);
+  await buttons.nth(1).click();
+  await expect(reply.getByRole("button", { name: "Copied" })).toHaveCount(1);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("second = 2");
+  expect(await page.evaluate(() => "__pwned" in window)).toBe(false);
+});

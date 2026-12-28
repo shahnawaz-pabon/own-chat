@@ -1,0 +1,98 @@
+@layer components {
+  .markdown {
+    overflow-wrap: anywhere;
+  }
+
+  .markdown > * + *,
+  .markdown li > * + *,
+  .markdown blockquote > * + * {
+    margin-top: 0.85em;
+  }
+
+  .markdown .heading {
+    margin-top: 1.5em;
+    font-stretch: 84%;
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .markdown > .heading:first-child {
+    margin-top: 0;
+  }
+
+  .markdown ul,
+  .markdown ol {
+    padding-left: 1.5em;
+  }
+
+  .markdown ul {
+    list-style: square;
+  }
+
+  .markdown ol {
+    list-style: decimal;
+  }
+
+  .markdown li + li {
+    margin-top: 0.35em;
+  }
+
+  .markdown li::marker {
+    color: var(--muted);
+  }
+
+  .markdown li > ul,
+  .markdown li > ol {
+    margin-top: 0.35em;
+  }
+
+  .markdown .contains-task-list {
+    padding-left: 0.25em;
+    list-style: none;
+  }
+
+  .markdown a {
+    color: var(--signal-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .markdown blockquote {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.75em 1em;
+    color: var(--muted);
+  }
+
+  .markdown hr {
+    border-color: var(--line);
+    margin-block: 1.75em;
+  }
+
+  .markdown :not(pre) > code {
+    border-radius: 3px;
+    background: var(--surface);
+    padding: 0.1em 0.35em;
+    font-size: 0.875em;
+  }
+
+  .markdown th,
+  .markdown td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.5em 1.25em 0.5em 0;
+    text-align: left;
+    overflow-wrap: normal;
+  }
+
+  .markdown th {
+    border-color: var(--line-strong);
+    font-stretch: 84%;
+    font-weight: 650;
+  }
+
+  .markdown .katex-display {
+    overflow: auto hidden;
+    padding-block: 0.25em;
+  }
+}

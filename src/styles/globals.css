@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "./markdown.css";
 
 /* Patchbay: warm grey panels, signal orange, condensed labels, one coloured cable per model. */
 
@@ -27,13 +28,18 @@
   --cable-5: light-dark(#c02f56, #f5849f);
   --cable-6: light-dark(#2d67c9, #82adf5);
 
-  --code-text: light-dark(#211f1b, #ece8df);
-  --code-comment: light-dark(#665f54, #a0978a);
-  --code-keyword: light-dark(#9c3508, #ff9f6b);
-  --code-string: light-dark(#1f6438, #8fd6a5);
-  --code-number: light-dark(#7a3fb0, #c7aef5);
-  --code-function: light-dark(#1d55ab, #92b8f7);
-  --code-type: light-dark(#0b666c, #6cd0d5);
+  /* Names used by the Shiki CSS variables theme. */
+  --shiki-foreground: var(--ink);
+  --shiki-background: transparent;
+  --shiki-token-comment: light-dark(#665f54, #a0978a);
+  --shiki-token-keyword: light-dark(#9c3508, #ff9f6b);
+  --shiki-token-string: light-dark(#1f6438, #8fd6a5);
+  --shiki-token-string-expression: light-dark(#1f6438, #8fd6a5);
+  --shiki-token-constant: light-dark(#7a3fb0, #c7aef5);
+  --shiki-token-function: light-dark(#1d55ab, #92b8f7);
+  --shiki-token-parameter: light-dark(#0b5a60, #6cd0d5);
+  --shiki-token-punctuation: var(--muted);
+  --shiki-token-link: light-dark(#0b5a60, #6cd0d5);
 }
 
 [data-theme="light"] {
@@ -83,6 +89,7 @@
     font-family: var(--font-sans);
     line-height: 1.55;
     word-spacing: 0.04em;
+    text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
   }
 

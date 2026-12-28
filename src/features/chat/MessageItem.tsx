@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { FailureNotice } from "@/components/ui/FailureNotice";
 import { cableColor, Jack } from "@/components/ui/Jack";
+import { Markdown } from "@/features/markdown/Markdown";
 import type { Message } from "@/lib/chat";
 import { useChats } from "@/state/chats";
 import { PromptInput } from "./PromptInput";
@@ -92,7 +93,7 @@ function AssistantMessage({ chatId, message, busy }: MessageItemProps) {
 
   return (
     <div className="space-y-3">
-      {message.content && <div className="break-words whitespace-pre-wrap">{message.content}</div>}
+      {message.content && <Markdown>{message.content}</Markdown>}
       {live && !message.content && <p className="text-muted">Waiting for the first words…</p>}
       {message.status === "stopped" && (
         <p className="text-sm text-muted">You stopped this reply.</p>
