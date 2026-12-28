@@ -20,7 +20,13 @@ interface ChatStore {
   currentId: string | null;
   /** The chats that are receiving a reply. */
   streaming: ReadonlySet<string>;
+  /** The saved chats have been read. */
+  loaded: boolean;
+  /** The browser refused to save. */
+  saveFailed: boolean;
   open: (id: string | null) => void;
+  rename: (id: string, title: string) => void;
+  remove: (id: string) => void;
   send: (text: string) => void;
   stop: (chatId: string) => void;
   /** Replaces a reply, and everything after it, with a new one. */
@@ -128,7 +134,23 @@ export const useChats = create<ChatStore>()((set, get) => {
     currentId: null,
     streaming: new Set(),
 
+    loaded: false,
+    saveFailed: false,
+
     open: (currentId) => set({ currentId }),
+
+    rename: (id, title) => {
+      const name = title.trim();
+      if (name) update(id, (chat) => ({ ...chat, title: name }));
+    },
+
+    remove: (id) => {
+      controllers.get(id)?.abort();
+      set(({ chats, currentId }) => ({
+        chats: chats.filter((chat) => chat.id !== id),
+        currentId: currentId === id ? null : currentId,
+      }));
+    },
 
     send: (text) => {
       const connection = activeConnection();

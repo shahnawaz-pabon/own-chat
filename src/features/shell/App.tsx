@@ -7,12 +7,10 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Jack } from "@/components/ui/Jack";
 import { ChatView } from "@/features/chat/ChatView";
 import { SetupScreen } from "@/features/connections/SetupScreen";
+import { ChatList } from "@/features/history/ChatList";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 import { useActiveConnection, useConnections } from "@/state/connections";
-
-function Rack() {
-  return <p className="p-5 text-sm text-muted">Your chats will be listed here.</p>;
-}
+import { startPersistence } from "@/state/persistence";
 
 export function App() {
   const [panel, setPanel] = useState<"rack" | "settings" | null>(null);
@@ -21,11 +19,12 @@ export function App() {
   const connection = useActiveConnection();
 
   useEffect(load, [load]);
+  useEffect(startPersistence, []);
 
   return (
     <div className="grid h-dvh grid-cols-1 md:grid-cols-[17rem_1fr]">
       <nav aria-label="Chats" className="hidden min-h-0 border-r border-line md:block">
-        <Rack />
+        <ChatList />
       </nav>
 
       <div className="grid min-h-0 min-w-0 grid-rows-[auto_1fr] bg-panel">
@@ -49,7 +48,7 @@ export function App() {
 
       {panel === "rack" && (
         <Dialog title="Chats" placement="side" onClose={close}>
-          <Rack />
+          <ChatList onOpen={close} />
         </Dialog>
       )}
       {panel === "settings" && <SettingsDialog onClose={close} />}

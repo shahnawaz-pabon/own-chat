@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { deleteAllData } from "@/lib/storage/delete-all";
+import { resumeSaving, stopSaving } from "@/state/persistence";
 
 export function DeleteData() {
   const [step, setStep] = useState<"idle" | "confirm" | "deleting" | "failed">("idle");
 
   const remove = async () => {
     setStep("deleting");
+    stopSaving();
     try {
       await deleteAllData();
       location.reload();
     } catch {
+      resumeSaving();
       setStep("failed");
     }
   };
