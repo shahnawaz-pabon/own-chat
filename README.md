@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Own Chat
 
-## Getting Started
+A chat app for any OpenAI-compatible API: OpenRouter, Ollama, LM Studio, DeepSeek, vLLM and others.
+Bring your own key or server. There is no account and no tracking, and your chats stay in your
+browser.
 
-First, run the development server:
+**[Open the app](https://shahnawaz-pabon.github.io/own-chat/)**
+
+![A chat with a formula, a table and highlighted code](docs/images/chat-light.png)
+
+<details>
+<summary>More screenshots</summary>
+
+|                Dark theme                |                  First start                  |
+| :--------------------------------------: | :-------------------------------------------: |
+| ![Dark theme](docs/images/chat-dark.png) | ![Choosing a provider](docs/images/setup.png) |
+
+<img src="docs/images/mobile.png" alt="Own Chat on a phone" width="300">
+
+</details>
+
+## Features
+
+- Streaming replies that you can stop or regenerate, and messages that you can edit and resend
+- Markdown, tables, LaTeX, highlighted code with copy buttons, and a separate view for reasoning
+- Chat history with search, rename, delete, export and import
+- Model picker, system prompt, temperature and max tokens for each chat
+- Text attachments, and images for models that accept them
+- Light and dark themes, a mobile layout and keyboard shortcuts (Alt+Shift+H lists them)
+- Errors explained in plain language, with the fix where there is one
+
+## Quick start
+
+### In the browser
+
+Open <https://shahnawaz-pabon.github.io/own-chat/> and choose a provider. For models on your own
+computer, one of the next two ways is usually easier.
+
+### With npx
+
+You need [Node.js](https://nodejs.org) 20 or later.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx own-chat --open
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at <http://localhost:4141>, and only your computer can reach it. See
+`npx own-chat --help` for the options.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### With Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker run -d --name own-chat -p 127.0.0.1:4141:8080 ghcr.io/shahnawaz-pabon/own-chat
+```
 
-## Learn More
+Then open <http://localhost:4141>. Or use [docker-compose.yml](docker-compose.yml), which can also
+start Ollama:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+docker compose --profile ollama up -d
+docker compose exec ollama ollama pull llama3.2
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To serve the app from a sub-path, build the image yourself with
+`docker build --build-arg BASE_PATH=/chat -t own-chat .`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Set up a provider
 
-## Deploy on Vercel
+Choose a provider when the app first starts, or later under **Settings → Connections**. **Test
+connection** tells you what is wrong if it does not work.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Provider      | What you need                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| OpenRouter    | An [API key](https://openrouter.ai/settings/keys)                                                   |
+| Ollama        | Ollama running, with at least one model (`ollama pull llama3.2`)                                    |
+| LM Studio     | The local server running, with **CORS** turned on under **Developer → Server Settings**             |
+| DeepSeek      | **Custom server** with the address `https://api.deepseek.com` and your API key                      |
+| vLLM          | **Custom server** with an address such as `http://localhost:8000/v1`, started with the option below |
+| Anything else | **Custom server** with its OpenAI-compatible address, which often ends in `/v1`                     |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Your browser talks to the provider directly, so the provider must allow the address you open the app
+from (this is called CORS):
+
+- **Ollama** allows apps on `localhost` already. For the public site, start it with
+  `OLLAMA_ORIGINS=https://shahnawaz-pabon.github.io ollama serve`.
+- **vLLM** needs `--allowed-origins '["http://localhost:4141"]'`, or the address you use.
+
+## Troubleshooting
+
+| Problem                                        | What to do                                                                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| “…is running, but it does not allow this site” | Allow the app's address in the server's CORS settings, as described above.                                                                                   |
+| “Your browser blocked an insecure address”     | The public site uses HTTPS and cannot reach plain `http://` servers elsewhere. Use an `https://` address, or run the app with npx or Docker.                 |
+| The public site cannot reach a local model     | Allow local network access if the browser asks. Some browsers block it completely. If so, run the app with npx or Docker.                                    |
+| “You have reached a rate limit”                | OpenRouter's free models allow 20 requests a minute, and 50 a day until you have bought $10 of credit. They are also often busy, so try another model.       |
+| My chats are gone                              | Browsers store them per address, so `localhost:4141` and `127.0.0.1:4141` are separate. Use the same address each time, and export chats that matter to you. |
+| The app asks for my key again                  | Keys are forgotten when you close the tab. Turn on **Remember me** for that connection to keep it.                                                           |
+
+## Privacy
+
+- **Chats and settings** are stored in your browser. The app has no server that receives them.
+- **Keys** are kept until you close the tab. With **Remember me**, they are stored unencrypted in this
+  browser until you delete them.
+- **Your messages** go to the provider you choose, whose privacy policy applies.
+- **Free models may log your messages or train on them.** Do not send them anything private. For
+  OpenRouter, you can restrict this in your [privacy settings](https://openrouter.ai/settings/privacy).
+- **The public site** is hosted by GitHub, which can see your IP address. All sites under
+  `shahnawaz-pabon.github.io` share the same browser storage, so use npx or Docker if you want a
+  remembered key to be kept separate.
+- **No analytics, cookies or third-party files** are used.
+- **Delete all my data** in Settings removes everything the app has stored in your browser.
+
+## Demo Worker (optional)
+
+[`worker/`](worker/README.md) contains a Cloudflare Worker that lets visitors try free OpenRouter
+models without a key. It is off by default. Its guide covers deployment, limits and what it cannot
+protect against.
+
+## Development
+
+You need Node.js 24.
+
+```bash
+npm install
+npm run dev
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and conventions, and
+[docs/providers.md](docs/providers.md) to add a provider.
+
+## License
+
+[MIT](LICENSE)
