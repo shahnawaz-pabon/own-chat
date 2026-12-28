@@ -1,29 +1,49 @@
 "use client";
 
 import { Menu, Settings2, SlidersHorizontal } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Jack } from "@/components/ui/Jack";
-import { ChatControls } from "@/features/chat/ChatControls";
-import { ChatView } from "@/features/chat/ChatView";
 import { SetupScreen } from "@/features/connections/SetupScreen";
 import { ChatList } from "@/features/history/ChatList";
-import { ModelPicker } from "@/features/models/ModelPicker";
-import { SettingsDialog } from "@/features/settings/SettingsDialog";
-import { ShortcutsDialog } from "@/features/shortcuts/ShortcutsDialog";
 import { useShortcuts } from "@/features/shortcuts/shortcuts";
 import { useChats, useCurrentChat } from "@/state/chats";
 import { useActiveConnection, useConnections } from "@/state/connections";
 import { startPersistence } from "@/state/persistence";
 import { PatchStrip } from "./PatchStrip";
 
+// Loaded after the first screen is visible, so that it appears sooner.
+const loadChat = () => import("@/features/chat/ChatView");
+const loadControls = () => import("@/features/chat/ChatControls");
+const loadModels = () => import("@/features/models/ModelPicker");
+const loadSettings = () => import("@/features/settings/SettingsDialog");
+const loadShortcuts = () => import("@/features/shortcuts/ShortcutsDialog");
+
+const ChatView = dynamic(() => loadChat().then((module) => module.ChatView));
+const ChatControls = dynamic(() => loadControls().then((module) => module.ChatControls));
+const ModelPicker = dynamic(() => loadModels().then((module) => module.ModelPicker));
+const SettingsDialog = dynamic(() => loadSettings().then((module) => module.SettingsDialog));
+const ShortcutsDialog = dynamic(() => loadShortcuts().then((module) => module.ShortcutsDialog));
+
+/** Fetches the rest while nothing else is happening, so it also works without a connection. */
+function preload() {
+  const timer = setTimeout(() => {
+    const parts = [loadChat(), loadControls(), loadModels(), loadSettings(), loadShortcuts()];
+    void Promise.allSettled(parts);
+  }, 1500);
+  return () => clearTimeout(timer);
+}
+
 type Panel = "chats" | "models" | "controls" | "settings" | "shortcuts";
 
 export function App() {
   const [panel, setPanel] = useState<Panel | null>(null);
+  /** The setup form just disappeared, so the keyboard focus needs a new place. */
+  const [justConnected, setJustConnected] = useState(false);
   const close = () => setPanel(null);
-  const { ready, load } = useConnections();
+  const load = useConnections((state) => state.load);
   const connection = useActiveConnection();
   const open = useChats((state) => state.open);
   const model = useCurrentChat()?.model ?? connection?.model ?? "";
@@ -46,6 +66,7 @@ export function App() {
 
   useEffect(load, [load]);
   useEffect(startPersistence, []);
+  useEffect(preload, []);
 
   return (
     <div className="grid h-dvh grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)]">
@@ -89,8 +110,8 @@ export function App() {
           </span>
         </header>
         <main className="min-h-0 overflow-y-auto">
-          {ready && !connection && <SetupScreen />}
-          {connection && <ChatView connection={connection} />}
+          {!connection && <SetupScreen onDone={() => setJustConnected(true)} />}
+          {connection && <ChatView connection={connection} focusOnMount={justConnected} />}
         </main>
       </div>
 

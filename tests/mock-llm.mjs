@@ -40,63 +40,60 @@ async function readJson(request) {
   return JSON.parse(body || "{}");
 }
 
+async function handle(request, response) {
+  response.setHeader("Access-Control-Allow-Origin", "*");
+  response.setHeader("Access-Control-Allow-Headers", "*, Authorization");
+  response.setHeader("Access-Control-Expose-Headers", "Retry-After");
+  if (request.method === "OPTIONS") return response.writeHead(204).end();
+
+  const json = (status, value, headers = {}) => {
+    response.writeHead(status, { "Content-Type": "application/json", ...headers });
+    response.end(JSON.stringify(value));
+  };
+
+  if (request.headers.authorization === "Bearer bad-key") {
+    return json(401, { error: { message: "Invalid API key" } });
+  }
+  if (request.url === "/v1/models") return json(200, { data: models });
+  if (request.url !== "/v1/chat/completions") return json(404, { error: { message: "Not found" } });
+
+  const { messages = [], stream, ...options } = await readJson(request);
+  const prompt = textOf(messages.findLast((message) => message.role === "user")?.content);
+  const failure = /^\/error (\d+)/.exec(prompt);
+  if (failure) {
+    return json(Number(failure[1]), { error: { message: "Mock failure" } }, { "Retry-After": "7" });
+  }
+  if (!stream) return json(200, { choices: [{ message: { role: "assistant", content: "ok" } }] });
+
+  response.writeHead(200, { "Content-Type": "text/event-stream" });
+  const send = (delta) =>
+    response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta }] })}\n\n`);
+
+  let answer = "Hello from the mock model.";
+  if (prompt.startsWith("/markdown")) answer = MARKDOWN;
+  if (prompt.startsWith("/echo")) answer = JSON.stringify({ messages, options });
+  if (prompt.startsWith("/slow")) answer = "tick ".repeat(200);
+  if (prompt.startsWith("/reasoning")) send({ reasoning: "Thinking about it." });
+
+  if (prompt.startsWith("/think")) answer = `<think>Tagged thought.</think>${answer}`;
+
+  for (const [index, piece] of (answer.match(/[\s\S]{1,12}/g) ?? []).entries()) {
+    if (response.destroyed) return;
+    if (prompt.startsWith("/break") && index === 1) {
+      await sleep(150);
+      return response.destroy();
+    }
+    send({ content: piece });
+    await sleep(prompt.startsWith("/slow") ? 50 : 1);
+  }
+  response.write(
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`,
+  );
+  response.end("data: [DONE]\n\n");
+}
+
 export function createMockServer() {
-  return createServer(async (request, response) => {
-    response.setHeader("Access-Control-Allow-Origin", "*");
-    response.setHeader("Access-Control-Allow-Headers", "*, Authorization");
-    response.setHeader("Access-Control-Expose-Headers", "Retry-After");
-    if (request.method === "OPTIONS") return response.writeHead(204).end();
-
-    const json = (status, value, headers = {}) => {
-      response.writeHead(status, { "Content-Type": "application/json", ...headers });
-      response.end(JSON.stringify(value));
-    };
-
-    if (request.headers.authorization === "Bearer bad-key") {
-      return json(401, { error: { message: "Invalid API key" } });
-    }
-    if (request.url === "/v1/models") return json(200, { data: models });
-    if (request.url !== "/v1/chat/completions")
-      return json(404, { error: { message: "Not found" } });
-
-    const { messages = [], stream, ...options } = await readJson(request);
-    const prompt = textOf(messages.findLast((message) => message.role === "user")?.content);
-    const failure = /^\/error (\d+)/.exec(prompt);
-    if (failure) {
-      return json(
-        Number(failure[1]),
-        { error: { message: "Mock failure" } },
-        { "Retry-After": "7" },
-      );
-    }
-    if (!stream) return json(200, { choices: [{ message: { role: "assistant", content: "ok" } }] });
-
-    response.writeHead(200, { "Content-Type": "text/event-stream" });
-    const send = (delta) =>
-      response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta }] })}\n\n`);
-
-    let answer = "Hello from the mock model.";
-    if (prompt.startsWith("/markdown")) answer = MARKDOWN;
-    if (prompt.startsWith("/echo")) answer = JSON.stringify({ messages, options });
-    if (prompt.startsWith("/slow")) answer = "tick ".repeat(200);
-    if (prompt.startsWith("/reasoning")) send({ reasoning: "Thinking about it." });
-
-    if (prompt.startsWith("/think")) answer = `<think>Tagged thought.</think>${answer}`;
-
-    for (const [index, piece] of (answer.match(/[\s\S]{1,12}/g) ?? []).entries()) {
-      if (response.destroyed) return;
-      if (prompt.startsWith("/break") && index === 1) {
-        await sleep(150);
-        return response.destroy();
-      }
-      send({ content: piece });
-      await sleep(prompt.startsWith("/slow") ? 50 : 1);
-    }
-    response.write(
-      `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`,
-    );
-    response.end("data: [DONE]\n\n");
-  });
+  return createServer((request, response) => void handle(request, response));
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

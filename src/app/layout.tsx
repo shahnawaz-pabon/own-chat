@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { themeScript } from "@/features/theme/theme";
+import { startScript } from "@/features/theme/theme";
 
 export const metadata: Metadata = {
   title: "Own Chat",
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* oxlint-disable-next-line react/no-danger -- a constant string, never user content */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: startScript }} />
       </head>
       <body>{children}</body>
     </html>

@@ -31,7 +31,10 @@ export const useConnections = create<ConnectionStore>()((set, get) => {
     connections: [],
     activeId: null,
 
-    load: () => set({ ...loadConnections(), ready: true }),
+    load: () => {
+      set({ ...loadConnections(), ready: true });
+      delete document.documentElement.dataset.returning;
+    },
 
     save: (connection, key, remember) => {
       saveKey(connection.id, key, remember);

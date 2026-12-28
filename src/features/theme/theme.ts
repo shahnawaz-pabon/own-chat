@@ -2,8 +2,11 @@ export type Theme = "system" | "light" | "dark";
 
 export const THEME_KEY = "own-chat:theme";
 
-/** Runs before the first paint so the saved theme never flashes. */
-export const themeScript = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}`;
+/**
+ * Runs before the first paint. It applies the saved theme, and marks returning users so the setup
+ * screen, which is part of the page's HTML, never flashes for them.
+ */
+export const startScript = `try{var d=document.documentElement.dataset,t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.theme=t;if(localStorage.getItem("own-chat:connections"))d.returning=""}catch{}`;
 
 const listeners = new Set<() => void>();
 

@@ -63,6 +63,13 @@ describe("static server", () => {
     expect(res.body).not.toContain("secret");
   });
 
+  it("compresses text when the browser accepts it", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/`);
+    expect(res.headers.get("content-encoding")).toBe("gzip");
+    expect(await res.text()).toBe("home");
+    expect((await get("/")).headers["content-encoding"]).toBeUndefined();
+  });
+
   it("rejects methods other than GET and HEAD", async () => {
     expect((await get("/", "POST")).status).toBe(405);
     expect(await get("/", "HEAD")).toMatchObject({ status: 200, body: "" });

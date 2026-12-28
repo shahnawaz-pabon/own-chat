@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, Paperclip, Square } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import {
   AttachmentError,
@@ -17,9 +17,10 @@ import { PromptInput } from "./PromptInput";
 interface ComposerProps {
   model: string;
   allowImages: boolean;
+  focusOnMount: boolean;
 }
 
-export function Composer({ model, allowImages }: ComposerProps) {
+export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [problem, setProblem] = useState("");
@@ -27,6 +28,10 @@ export function Composer({ model, allowImages }: ComposerProps) {
   const busy = currentId !== null && streaming.has(currentId);
   const input = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusOnMount) input.current?.focus();
+  }, [focusOnMount]);
 
   const hasImages = attachments.some(({ kind }) => kind === "image");
   const blocked = hasImages && !allowImages;
