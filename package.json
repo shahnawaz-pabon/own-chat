@@ -1,5 +1,5 @@
 {
-  "name": "own-chat",
+  "name": "own-chat-web",
   "version": "0.0.0",
   "private": true,
   "description": "A chat interface for any OpenAI-compatible API. Bring your own key or server.",
@@ -20,7 +20,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "test:package": "node --test tests/package.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
@@ -70,5 +71,6 @@
   },
   "overrides": {
     "katex": "$katex"
-  }
+  },
+  "license": "MIT"
 }
