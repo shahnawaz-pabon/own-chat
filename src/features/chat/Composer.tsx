@@ -138,7 +138,7 @@ export function Composer({ model, allowImages }: ComposerProps) {
           ) : (
             <Button key="send" type="submit" variant="primary" disabled={!canSend}>
               <ArrowUp aria-hidden className="size-4" />
-              Send
+              <span className="max-sm:sr-only">Send</span>
             </Button>
           )}
         </div>

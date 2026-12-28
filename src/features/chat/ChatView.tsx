@@ -20,13 +20,13 @@ export function ChatView({ connection }: { connection: Connection }) {
   useEffect(() => void load(connection), [connection, load]);
 
   return (
-    <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
+    <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto]">
       {chat ? (
         <Transcript key={chat.id} chat={chat} busy={busy} />
       ) : (
         <div className="mx-auto grid w-full max-w-3xl content-end gap-3 px-4 pb-8">
           <Jack color={cableColor(model)} className="size-8!" />
-          <h2 className="text-3xl label text-balance break-words">Start a chat with {model}</h2>
+          <h2 className="text-3xl label text-balance wrap-anywhere">Start a chat with {model}</h2>
           <p className="text-muted">Connected through {connection.name}.</p>
         </div>
       )}
