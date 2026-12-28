@@ -8,8 +8,10 @@ import {
   type ChatOptions,
   type Message,
 } from "@/lib/chat";
+import type { Attachment } from "@/lib/attachments";
 import { explain } from "@/lib/errors";
 import { splitThinking } from "@/lib/stream/think";
+import { findModel } from "./models";
 import { connect, useConnections } from "./connections";
 
 /** How often streamed text is drawn. Faster than this costs work without looking smoother. */
@@ -33,7 +35,7 @@ interface ChatStore {
   setOptions: (options: ChatOptions) => void;
   rename: (id: string, title: string) => void;
   remove: (id: string) => void;
-  send: (text: string) => void;
+  send: (text: string, attachments?: Attachment[]) => void;
   stop: (chatId: string) => void;
   /** Replaces a reply, and everything after it, with a new one. */
   regenerate: (chatId: string, messageId: string) => void;
@@ -93,7 +95,7 @@ export const useChats = create<ChatStore>()((set, get) => {
       const { adapter, endpoint } = connect(connection);
       const request = {
         model: chat.model,
-        messages: toApiMessages(chat),
+        messages: toApiMessages(chat, findModel(connection.id, chat.model)?.images !== false),
         temperature: chat.temperature,
         maxTokens: chat.maxTokens,
       };
@@ -176,19 +178,30 @@ export const useChats = create<ChatStore>()((set, get) => {
       }));
     },
 
-    send: (text) => {
+    send: (text, attachments = []) => {
       const connection = activeConnection();
       const { currentId } = get();
-      if (!connection || !text.trim() || (currentId && controllers.has(currentId))) return;
+      if (
+        !connection ||
+        (!text.trim() && !attachments.length) ||
+        (currentId && controllers.has(currentId))
+      )
+        return;
       const chat = (currentId && find(currentId)) || {
         ...createChat(connection.model),
         ...get().draft,
       };
       const next: Chat = {
         ...chat,
-        title: chat.messages.length ? chat.title : titleFrom(text),
+        title: chat.messages.length ? chat.title : titleFrom(text || (attachments[0]?.name ?? "")),
         updatedAt: Date.now(),
-        messages: [...chat.messages, createMessage("user", { content: text.trim() })],
+        messages: [
+          ...chat.messages,
+          createMessage("user", {
+            content: text.trim(),
+            attachments: attachments.length ? attachments : undefined,
+          }),
+        ],
       };
       set(({ chats }) => ({
         chats: [next, ...chats.filter(({ id }) => id !== chat.id)],
@@ -204,7 +217,7 @@ export const useChats = create<ChatStore>()((set, get) => {
 
     edit: (chatId, messageId, text) => {
       const original = find(chatId)?.messages.find(({ id }) => id === messageId);
-      if (!original || !text.trim()) return;
+      if (!original || (!text.trim() && !original.attachments)) return;
       restart(chatId, messageId, [
         createMessage("user", { ...original, content: text.trim(), createdAt: Date.now() }),
       ]);

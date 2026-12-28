@@ -10,6 +10,7 @@ import { Markdown } from "@/features/markdown/Markdown";
 import type { Message } from "@/lib/chat";
 import { useChats } from "@/state/chats";
 import { Reasoning } from "./Reasoning";
+import { AttachmentList } from "./AttachmentList";
 import { PromptInput } from "./PromptInput";
 
 interface MessageItemProps {
@@ -35,8 +36,10 @@ function UserMessage({ chatId, message, busy }: MessageItemProps) {
   const edit = useChats((state) => state.edit);
   const [draft, setDraft] = useState<string | null>(null);
 
+  const canSend = !busy && (!!draft?.trim() || !!message.attachments);
+
   const submit = () => {
-    if (!draft?.trim()) return;
+    if (draft === null || !canSend) return;
     edit(chatId, message.id, draft);
     setDraft(null);
   };
@@ -61,7 +64,7 @@ function UserMessage({ chatId, message, busy }: MessageItemProps) {
         />
         <p className="text-sm text-muted">Sending replaces everything after this message.</p>
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={!draft.trim() || busy}>
+          <Button type="submit" variant="primary" disabled={!canSend}>
             Send
           </Button>
           <Button onClick={() => setDraft(null)}>Cancel</Button>
@@ -72,11 +75,18 @@ function UserMessage({ chatId, message, busy }: MessageItemProps) {
 
   return (
     <>
-      <div className="w-fit max-w-full rounded-md border border-line bg-surface px-4 py-2.5 break-words whitespace-pre-wrap">
-        {message.content}
-      </div>
+      {message.attachments && (
+        <div className="mb-2">
+          <AttachmentList attachments={message.attachments} />
+        </div>
+      )}
+      {message.content && (
+        <div className="w-fit max-w-full rounded-md border border-line bg-surface px-4 py-2.5 break-words whitespace-pre-wrap">
+          {message.content}
+        </div>
+      )}
       <div className="mt-1 -ml-2 flex">
-        <CopyButton text={message.content} />
+        {message.content && <CopyButton text={message.content} />}
         {!busy && (
           <Action onClick={() => setDraft(message.content)}>
             <Pencil aria-hidden />

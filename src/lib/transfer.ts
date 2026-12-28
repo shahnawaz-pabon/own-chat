@@ -1,3 +1,4 @@
+import { IMAGE_URL } from "./attachments";
 import type { Chat, Message } from "./chat";
 
 const FORMAT = "own-chat";
@@ -44,6 +45,18 @@ const list = (value: unknown): Json[] => {
   return value;
 };
 
+function toAttachment(source: Json): Json {
+  const isImage = source.kind === "image";
+  return pick(source, {
+    id: isText,
+    name: isText,
+    kind: (value) => value === "image" || value === "text",
+    ...(isImage
+      ? { url: (value) => typeof value === "string" && IMAGE_URL.test(value) }
+      : { text: isText }),
+  });
+}
+
 function toMessage(source: Json): Message {
   const message = pick(source, {
     id: isText,
@@ -54,9 +67,15 @@ function toMessage(source: Json): Message {
     model: optional(isText),
     truncated: optional((value) => typeof value === "boolean"),
   });
+  const attachments =
+    source.attachments === undefined ? [] : list(source.attachments).map(toAttachment);
   const unfinished = source.status !== undefined;
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every field was checked above
-  return { ...message, ...(unfinished && { status: "stopped" }) } as unknown as Message;
+  return {
+    ...message,
+    ...(attachments.length && { attachments }),
+    ...(unfinished && { status: "stopped" }),
+  } as unknown as Message;
 }
 
 function toChat(source: Json): Chat {

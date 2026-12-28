@@ -1,11 +1,13 @@
+import { quoteFile, type Attachment } from "./attachments";
 import type { Failure } from "./errors";
 import { newId } from "./id";
-import type { ApiMessage } from "./providers/types";
+import type { ApiMessage, ContentPart } from "./providers/types";
 
 export interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  attachments?: Attachment[];
   /** What the model wrote while thinking. It is shown but never sent back. */
   reasoning?: string;
   createdAt: number;
@@ -49,11 +51,30 @@ export function titleFrom(text: string): string {
   return line.length > 60 ? `${line.slice(0, 59).trimEnd()}…` : line;
 }
 
-/** The conversation as the API expects it. Replies that failed before any text are left out. */
-export function toApiMessages(chat: Chat): ApiMessage[] {
+/** Text files become part of the text, because every model can read them that way. */
+function toContent({ content, attachments = [] }: Message, images: boolean): ApiMessage["content"] {
+  const texts = attachments.map((item) => {
+    if (item.kind === "text") return quoteFile(item.name, item.text);
+    return images
+      ? ""
+      : `[The image “${item.name}” was left out: this model does not accept images.]`;
+  });
+  const text = [...texts, content].filter(Boolean).join("\n\n");
+  const pictures = attachments.flatMap((item): ContentPart[] =>
+    images && item.kind === "image" ? [{ type: "image_url", image_url: { url: item.url } }] : [],
+  );
+  if (!pictures.length) return text;
+  return text ? [{ type: "text", text }, ...pictures] : pictures;
+}
+
+/**
+ * The conversation as the API expects it. Replies that failed before any text are left out, and so
+ * are images when the model does not accept them, which happens after switching models.
+ */
+export function toApiMessages(chat: Chat, images: boolean): ApiMessage[] {
   const messages: ApiMessage[] = chat.messages
     .filter((message) => message.role === "user" || message.content.trim() !== "")
-    .map(({ role, content }) => ({ role, content }));
+    .map((message) => ({ role: message.role, content: toContent(message, images) }));
   if (chat.systemPrompt) messages.unshift({ role: "system", content: chat.systemPrompt });
   return messages;
 }

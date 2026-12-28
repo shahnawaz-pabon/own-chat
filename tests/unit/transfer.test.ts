@@ -7,7 +7,13 @@ const chat: Chat = {
   ...createChat("m"),
   title: "A",
   messages: [
-    createMessage("user", { content: "q" }),
+    createMessage("user", {
+      content: "q",
+      attachments: [
+        { id: "1", name: "a", kind: "text", text: "t" },
+        { id: "2", name: "b", kind: "image", url: "data:image/png;base64,AAAA" },
+      ],
+    }),
     createMessage("assistant", { content: "a", reasoning: "r", model: "m" }),
   ],
 };
@@ -35,6 +41,24 @@ describe("export and import", () => {
     [file({ chats: "x" }), "damaged"],
     [file({ chats: [{ ...chat, title: 5 }] }), "title"],
     [file({ chats: [{ ...chat, messages: [{ ...chat.messages[0], role: "system" }] }] }), "role"],
+    [
+      file({
+        chats: [
+          {
+            ...chat,
+            messages: [
+              {
+                ...chat.messages[0],
+                attachments: [
+                  { id: "1", name: "x", kind: "image", url: "https://evil.test/x.png" },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+      "url",
+    ],
   ])("refuses a bad file %#", (text, reason) => expect(() => parseImport(text)).toThrow(reason));
 
   it("keeps the version that changed last", () => {

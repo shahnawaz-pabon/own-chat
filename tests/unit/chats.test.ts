@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
+import type { Attachment } from "@/lib/attachments";
 import { createChat, createMessage, titleFrom, toApiMessages } from "@/lib/chat";
 import { searchChats } from "@/lib/search";
 import { loadChats, storeChats } from "@/lib/storage/chats";
@@ -53,9 +54,32 @@ describe("chat helpers", () => {
       createMessage("assistant", { content: "", status: "failed" }),
       createMessage("assistant", { content: "b", reasoning: "secret" }),
     ];
-    expect(toApiMessages({ ...createChat("m"), messages })).toEqual([
+    expect(toApiMessages({ ...createChat("m"), messages }, true)).toEqual([
       { role: "user", content: "a" },
       { role: "assistant", content: "b" },
     ]);
+  });
+
+  it("sends text files as text, and images only to models that accept them", () => {
+    const url = "data:image/png;base64,AAAA";
+    const attachments: Attachment[] = [
+      { id: "1", name: "a.md", kind: "text", text: "uses ``` fences" },
+      { id: "2", name: "b.png", kind: "image", url },
+    ];
+    const withFiles = {
+      ...createChat("m"),
+      messages: [createMessage("user", { content: "Look", attachments })],
+    };
+    const text = "File: a.md\n````\nuses ``` fences\n````\n\nLook";
+    expect(toApiMessages(withFiles, true)[0]?.content).toEqual([
+      { type: "text", text },
+      { type: "image_url", image_url: { url } },
+    ]);
+    expect(toApiMessages(withFiles, false)[0]?.content).toContain("“b.png” was left out");
+  });
+
+  it("puts the system prompt first", () => {
+    const messages = toApiMessages({ ...createChat("m"), systemPrompt: "Be brief." }, true);
+    expect(messages).toEqual([{ role: "system", content: "Be brief." }]);
   });
 });
