@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ConnectionList } from "@/features/connections/ConnectionList";
 import { ThemePicker } from "@/features/theme/ThemePicker";
@@ -16,7 +17,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+interface SettingsDialogProps {
+  onClose: () => void;
+  onShowShortcuts: () => void;
+}
+
+export function SettingsDialog({ onClose, onShowShortcuts }: SettingsDialogProps) {
   return (
     <Dialog title="Settings" onClose={onClose}>
       <div className="space-y-6">
@@ -25,6 +31,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </Section>
         <Section title="Appearance">
           <ThemePicker />
+        </Section>
+        <Section title="Keyboard">
+          <Button onClick={onShowShortcuts}>Show keyboard shortcuts</Button>
         </Section>
         <Section title="Your data">
           <p className="text-sm text-muted">

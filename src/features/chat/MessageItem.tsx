@@ -81,7 +81,7 @@ function UserMessage({ chatId, message, busy }: MessageItemProps) {
         </div>
       )}
       {message.content && (
-        <div className="w-fit max-w-full rounded-md border border-line bg-surface px-4 py-2.5 break-words whitespace-pre-wrap">
+        <div className="w-fit max-w-full rounded-md border border-line bg-surface px-4 py-2.5 wrap-anywhere whitespace-pre-wrap">
           {message.content}
         </div>
       )}
