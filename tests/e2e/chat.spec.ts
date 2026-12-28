@@ -61,8 +61,12 @@ test("scrolling up while a reply arrives is respected", async ({ page }) => {
   await conversation.hover();
   await page.mouse.wheel(0, -2000);
   await expect(page.getByRole("button", { name: "Latest" })).toBeVisible();
-  await page.waitForTimeout(400);
-  expect(await conversation.evaluate((el) => el.scrollTop)).toBeLessThan(5);
+  const top = await conversation.evaluate((el) => el.scrollTop);
+  const height = await conversation.evaluate((el) => el.scrollHeight);
+  await expect
+    .poll(() => conversation.evaluate((el) => el.scrollHeight))
+    .toBeGreaterThan(height + 40);
+  expect(await conversation.evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(top);
   await page.getByRole("button", { name: "Latest" }).click();
   await expect(page.getByRole("button", { name: "Latest" })).toBeHidden();
 });

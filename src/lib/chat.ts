@@ -18,7 +18,14 @@ export interface Message {
   truncated?: boolean;
 }
 
-export interface Chat {
+/** Settings of one chat. An unset value leaves the choice to the provider. */
+export interface ChatOptions {
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
+}
+
+export interface Chat extends ChatOptions {
   id: string;
   title: string;
   model: string;
@@ -44,7 +51,9 @@ export function titleFrom(text: string): string {
 
 /** The conversation as the API expects it. Replies that failed before any text are left out. */
 export function toApiMessages(chat: Chat): ApiMessage[] {
-  return chat.messages
+  const messages: ApiMessage[] = chat.messages
     .filter((message) => message.role === "user" || message.content.trim() !== "")
     .map(({ role, content }) => ({ role, content }));
+  if (chat.systemPrompt) messages.unshift({ role: "system", content: chat.systemPrompt });
+  return messages;
 }

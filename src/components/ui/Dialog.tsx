@@ -22,6 +22,10 @@ export function Dialog({ title, onClose, children, placement = "center" }: Dialo
     if (!dialog) return;
     const opener = document.activeElement;
     dialog.showModal();
+    // On touch screens this would open the keyboard over the dialog.
+    if (matchMedia("(pointer: fine)").matches) {
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     return () => {
       dialog.close();
       if (opener instanceof HTMLElement) opener.focus();

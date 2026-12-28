@@ -64,6 +64,9 @@ function toChat(source: Json): Chat {
     id: isText,
     title: isText,
     model: isText,
+    systemPrompt: optional(isText),
+    temperature: optional(isTime),
+    maxTokens: optional(isTime),
     createdAt: isTime,
     updatedAt: isTime,
   });

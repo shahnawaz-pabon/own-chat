@@ -12,22 +12,30 @@ const FOLLOW_DISTANCE = 60;
 export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [following, setFollowing] = useState(true);
+  /** Same as `following`, but current even before React has rendered a scroll. */
+  const follow = useRef(true);
   const lastTop = useRef(0);
   const { messages } = chat;
   const count = messages.length;
+
+  const change = (next: boolean) => {
+    follow.current = next;
+    setFollowing(next);
+  };
 
   const onScroll = () => {
     const element = scroller.current;
     if (!element) return;
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
     // Growing text also widens the distance, so only an upward scroll stops following.
-    if (element.scrollTop < lastTop.current - 1) setFollowing(distance < 2);
-    else if (distance < FOLLOW_DISTANCE) setFollowing(true);
+    if (element.scrollTop < lastTop.current - 1) change(distance < 2);
+    else if (distance < FOLLOW_DISTANCE) change(true);
     lastTop.current = element.scrollTop;
   };
 
   // Sending a message returns to the end, wherever the reader was.
   const [seenCount, setSeenCount] = useState(count);
+  const followedCount = useRef(count);
   if (count !== seenCount) {
     setSeenCount(count);
     setFollowing(true);
@@ -36,7 +44,11 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
   // Runs after every render, because any change can make the conversation taller.
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (following && element) element.scrollTop = element.scrollHeight;
+    if (followedCount.current !== count) {
+      followedCount.current = count;
+      follow.current = true;
+    }
+    if (follow.current && element) element.scrollTop = element.scrollHeight;
   });
 
   return (
@@ -58,7 +70,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
       {!following && (
         <Button
           className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-md"
-          onClick={() => setFollowing(true)}
+          onClick={() => change(true)}
         >
           <ArrowDown aria-hidden className="size-4" />
           Latest
