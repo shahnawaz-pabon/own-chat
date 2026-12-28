@@ -40,7 +40,8 @@
     {
       "files": ["tests/**", "**/*.test.ts", "**/*.test.tsx"],
       "rules": {
-        "typescript/no-unsafe-type-assertion": "off"
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-misused-spread": "off"
       }
     }
   ]

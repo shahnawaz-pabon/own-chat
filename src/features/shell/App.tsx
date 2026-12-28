@@ -5,7 +5,7 @@ import { useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Jack } from "@/components/ui/Jack";
-import { ThemePicker } from "@/features/theme/ThemePicker";
+import { SettingsDialog } from "@/features/settings/SettingsDialog";
 
 function Rack() {
   return <p className="p-5 text-sm text-muted">Your chats will be listed here.</p>;
@@ -44,11 +44,7 @@ export function App() {
           <Rack />
         </Dialog>
       )}
-      {panel === "settings" && (
-        <Dialog title="Settings" onClose={close}>
-          <ThemePicker />
-        </Dialog>
-      )}
+      {panel === "settings" && <SettingsDialog onClose={close} />}
     </div>
   );
 }
