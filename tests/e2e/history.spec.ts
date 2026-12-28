@@ -48,3 +48,18 @@ test("deleting all data leaves nothing behind", async ({ page }) => {
   await page.getByRole("button", { name: "Delete everything" }).click();
   await expect(page.getByText("No chats yet.")).toBeVisible();
 });
+
+test("exports chats and imports them after deletion", async ({ page }) => {
+  await page.getByRole("button", { name: "Settings" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export chats" }).click();
+  const path = await (await downloading).path();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Delete Growing tomatoes" }).click();
+  await page.getByRole("button", { name: "Delete chat" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Chat file to import").setInputFiles(path);
+  await expect(page.getByText("Imported 1 chat. 1 already up to date.")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(list(page).getByRole("listitem")).toHaveCount(2);
+});

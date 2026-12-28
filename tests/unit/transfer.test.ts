@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { createChat, createMessage, type Chat } from "@/lib/chat";
+import { saveKey } from "@/lib/storage/keys";
+import { exportChats, mergeChats, parseImport } from "@/lib/transfer";
+
+const chat: Chat = {
+  ...createChat("m"),
+  title: "A",
+  messages: [
+    createMessage("user", { content: "q" }),
+    createMessage("assistant", { content: "a", reasoning: "r", model: "m" }),
+  ],
+};
+const file = (changes: object) =>
+  JSON.stringify({ ...JSON.parse(exportChats([chat])), ...changes });
+
+describe("export and import", () => {
+  it("round-trips a chat", () => expect(parseImport(exportChats([chat]))).toEqual([chat]));
+
+  it("never contains a key", () => {
+    saveKey("a", "sk-secret", true);
+    expect(exportChats([chat])).not.toContain("sk-secret");
+  });
+
+  it("drops fields it does not know", () => {
+    const text = file({ chats: [{ ...chat, extra: "x", __proto__: { bad: 1 } }] });
+    expect(parseImport(text)[0]).not.toHaveProperty("extra");
+  });
+
+  it.each([
+    ["nope", "not a JSON file"],
+    ["[]", "not exported from Own Chat"],
+    [file({ format: "other" }), "not exported from Own Chat"],
+    [file({ version: 2 }), "newer version"],
+    [file({ chats: "x" }), "damaged"],
+    [file({ chats: [{ ...chat, title: 5 }] }), "title"],
+    [file({ chats: [{ ...chat, messages: [{ ...chat.messages[0], role: "system" }] }] }), "role"],
+  ])("refuses a bad file %#", (text, reason) => expect(() => parseImport(text)).toThrow(reason));
+
+  it("keeps the version that changed last", () => {
+    const older = { ...chat, title: "old", updatedAt: 1 };
+    const newer = { ...chat, title: "new", updatedAt: 2 };
+    expect(mergeChats([older], [newer])).toEqual({ chats: [newer], added: 1 });
+    expect(mergeChats([newer], [older])).toEqual({ chats: [newer], added: 0 });
+  });
+});
