@@ -86,6 +86,9 @@ export function createMockServer() {
       send({ content: piece });
       await sleep(prompt.startsWith("/slow") ? 50 : 1);
     }
+    response.write(
+      `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`,
+    );
     response.end("data: [DONE]\n\n");
   });
 }
