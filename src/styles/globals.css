@@ -119,6 +119,11 @@
   }
 }
 
+/* Set before the first paint when connections are saved, and removed once they are loaded. */
+[data-returning] .setup-screen {
+  display: none;
+}
+
 /* Condensed panel lettering, like the printing beside a socket. */
 @utility label {
   font-stretch: 78%;

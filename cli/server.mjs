@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
+import { createGzip } from "node:zlib";
 
 const TYPES = {
   ".css": "text/css; charset=utf-8",
@@ -16,6 +17,8 @@ const TYPES = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
 };
+
+const COMPRESSED = new Set([".css", ".html", ".js", ".json", ".svg", ".txt"]);
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'none'",
@@ -76,17 +79,22 @@ export function createStaticServer({ root, basePath = "" }) {
     const served = file ?? (await findFile(root, "/404.html"));
     if (!served) return send(404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
 
+    const extension = extname(served.path);
+    const gzip =
+      COMPRESSED.has(extension) && /\bgzip\b/.test(request.headers["accept-encoding"] ?? "");
+
     response.writeHead(file ? 200 : 404, {
       ...SECURITY_HEADERS,
       "Cache-Control": pathname.startsWith("/_next/static/")
         ? "public, max-age=31536000, immutable"
         : "no-cache",
-      "Content-Length": served.size,
-      "Content-Type": TYPES[extname(served.path)] ?? "application/octet-stream",
+      ...(gzip ? { "Content-Encoding": "gzip" } : { "Content-Length": served.size }),
+      "Content-Type": TYPES[extension] ?? "application/octet-stream",
+      Vary: "Accept-Encoding",
     });
     if (request.method === "HEAD") return response.end();
-    createReadStream(served.path)
-      .on("error", () => response.destroy())
-      .pipe(response);
+    const stream = createReadStream(served.path).on("error", () => response.destroy());
+    if (gzip) stream.pipe(createGzip()).pipe(response);
+    else stream.pipe(response);
   }
 }

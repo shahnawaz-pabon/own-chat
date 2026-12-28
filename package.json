@@ -19,7 +19,8 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
@@ -46,9 +47,11 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "chrome-launcher": "^1.2.3",
     "fake-indexeddb": "^6.2.9",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
+    "lighthouse": "^13.9.1",
     "lint-staged": "^17.7.1",
     "oxlint": "^1.100.0",
     "oxlint-tsgolint": "^7.1.2000",

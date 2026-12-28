@@ -8,7 +8,12 @@ import { cableColor, Jack } from "@/components/ui/Jack";
 import { Composer } from "./Composer";
 import { Transcript } from "./Transcript";
 
-export function ChatView({ connection }: { connection: Connection }) {
+interface ChatViewProps {
+  connection: Connection;
+  focusOnMount: boolean;
+}
+
+export function ChatView({ connection, focusOnMount }: ChatViewProps) {
   const chat = useCurrentChat();
   const streaming = useChats((state) => state.streaming);
   const model = chat?.model ?? connection.model;
@@ -30,7 +35,7 @@ export function ChatView({ connection }: { connection: Connection }) {
           <p className="text-muted">Connected through {connection.name}.</p>
         </div>
       )}
-      <Composer model={model} allowImages={allowImages} />
+      <Composer model={model} allowImages={allowImages} focusOnMount={focusOnMount} />
       <output className="sr-only">
         {busy
           ? "The reply is being written."

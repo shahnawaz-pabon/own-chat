@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openConnected, replies, send, SERVER } from "./helpers";
+import { composer, openConnected, replies, send, SERVER } from "./helpers";
 
 test("contacts only this site and the chosen provider", async ({ page, baseURL }) => {
   const allowed = [new URL(baseURL ?? "").origin, new URL(SERVER).origin];
@@ -31,6 +31,7 @@ test("explains that the browser is offline", async ({ page, context }) => {
     localStorage.setItem("own-chat:connections", JSON.stringify(saved));
   });
   await page.reload();
+  await expect(composer(page)).toBeVisible();
   await context.setOffline(true);
   await send(page, "Hi");
   await expect(replies(page)).toContainText("You are offline");

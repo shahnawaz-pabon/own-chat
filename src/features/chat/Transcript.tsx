@@ -62,6 +62,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
         className="h-full overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto max-w-3xl px-4 pt-8">
+          <h2 className="sr-only">{chat.title}</h2>
           {messages.map((message) => (
             <MessageItem key={message.id} chatId={chat.id} message={message} busy={busy} />
           ))}
