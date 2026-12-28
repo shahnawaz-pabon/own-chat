@@ -21,7 +21,9 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "test:package": "node --test tests/package.test.mjs"
+    "test:package": "node --test tests/package.test.mjs",
+    "release:prepare": "node scripts/set-version.mjs",
+    "release:check": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
