@@ -68,7 +68,7 @@ describe("API failures", () => {
 
   it("says how long to wait", () => {
     expect(explainApiError(new ApiError(429, "", 30), "openrouter").help).toContain("30 seconds");
-    expect([formatWait(1), formatWait(600)]).toEqual(["1 second", "10 minutes"]);
+    expect([1, 600, 36_000].map(formatWait)).toEqual(["1 second", "10 minutes", "10 hours"]);
   });
 
   it("explains a reply that was cut off", async () => {

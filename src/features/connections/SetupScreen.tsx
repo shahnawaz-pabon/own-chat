@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { PresetId } from "@/lib/providers/presets";
+import { OFFERED_PRESETS, type PresetId } from "@/lib/providers/presets";
 import { ConnectionForm } from "./ConnectionForm";
 import { PresetPicker } from "./PresetPicker";
 
 export function SetupScreen({ onDone }: { onDone: () => void }) {
-  const [preset, setPreset] = useState<PresetId>("openrouter");
+  const [preset, setPreset] = useState<PresetId>(OFFERED_PRESETS[0] ?? "custom");
 
   return (
     <div className="setup-screen mx-auto grid w-full max-w-5xl gap-x-14 gap-y-8 px-5 py-10 md:py-16 lg:grid-cols-2">

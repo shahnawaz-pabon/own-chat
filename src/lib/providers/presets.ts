@@ -9,23 +9,39 @@ export interface ProviderPreset {
   key: "required" | "optional" | "none";
   /** Where to create a key. */
   keyUrl?: string;
+  /** What the user should know before sending anything. */
+  notice?: string;
   /** The user can change the address. */
   editableUrl: boolean;
   adapter: ProviderAdapter;
 }
 
-export const PRESET_IDS = ["openrouter", "ollama", "lmstudio", "custom"] as const;
+/** The address of the demo Worker. Without it, the build has no demo. */
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL ?? "";
+
+export const PRESET_IDS = ["demo", "openrouter", "ollama", "lmstudio", "custom"] as const;
 
 export type PresetId = (typeof PRESET_IDS)[number];
 
 /** Add a provider here. The setup screen and connection settings read this list. */
 export const PRESETS: Record<PresetId, ProviderPreset> = {
+  demo: {
+    name: "Demo",
+    summary: "Free models with a small daily limit. No key needed.",
+    baseUrl: DEMO_URL,
+    key: "none",
+    notice: "Free models may store your messages or train on them. Do not share anything private.",
+    editableUrl: false,
+    adapter: openAICompatible,
+  },
   openrouter: {
     name: "OpenRouter",
     summary: "Hundreds of models with one key, including free ones.",
     baseUrl: "https://openrouter.ai/api/v1",
     key: "required",
     keyUrl: "https://openrouter.ai/settings/keys",
+    notice:
+      "Free models may store your messages or train on them. You can change this in your OpenRouter privacy settings.",
     editableUrl: false,
     adapter: openRouter,
   },
@@ -54,6 +70,9 @@ export const PRESETS: Record<PresetId, ProviderPreset> = {
     adapter: openAICompatible,
   },
 };
+
+/** The presets this build offers. */
+export const OFFERED_PRESETS = PRESET_IDS.filter((id) => id !== "demo" || DEMO_URL !== "");
 
 export const isPresetId = (value: unknown): value is PresetId =>
   typeof value === "string" && Object.hasOwn(PRESETS, value);

@@ -210,7 +210,11 @@ export function explainApiError(error: ApiError, preset: PresetId): Failure {
 
 export function formatWait(seconds: number): string {
   const [count, unit] =
-    seconds < 90 ? [Math.ceil(seconds), "second"] : [Math.ceil(seconds / 60), "minute"];
+    seconds < 90
+      ? [Math.ceil(seconds), "second"]
+      : seconds < 90 * 60
+        ? [Math.ceil(seconds / 60), "minute"]
+        : [Math.ceil(seconds / 3600), "hour"];
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 

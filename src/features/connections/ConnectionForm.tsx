@@ -42,7 +42,7 @@ const suggestModel = (models: ModelInfo[]) =>
   (models.find(({ id }) => id.endsWith(":free")) ?? models[0])?.id ?? "";
 
 export function ConnectionForm({ preset, connection, onDone, onCancel }: ConnectionFormProps) {
-  const { name, baseUrl, key: keyRule, keyUrl, editableUrl, adapter } = PRESETS[preset];
+  const { name, baseUrl, key: keyRule, keyUrl, editableUrl, adapter, notice } = PRESETS[preset];
   const save = useConnections((state) => state.save);
 
   const [url, setUrl] = useState(connection?.baseUrl ?? baseUrl);
@@ -166,6 +166,8 @@ export function ConnectionForm({ preset, connection, onDone, onCancel }: Connect
         </>
       )}
 
+      {notice && <p className="rounded-md border border-line p-3 text-sm">{notice}</p>}
+
       <Field
         label="Model"
         hint="New chats start with this model. You can switch at any time."
@@ -192,7 +194,7 @@ export function ConnectionForm({ preset, connection, onDone, onCancel }: Connect
         )}
       </Field>
 
-      {preset !== "openrouter" && (
+      {editableUrl && (
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
