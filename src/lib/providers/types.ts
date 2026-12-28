@@ -45,6 +45,11 @@ export interface ProviderAdapter {
   ): AsyncIterable<ChatDelta>;
 }
 
+/** The server accepted the request, but the connection broke before the reply was complete. */
+export class InterruptedError extends Error {
+  override name = "InterruptedError";
+}
+
 /** The server answered, but with a failure. Network failures are thrown as they are. */
 export class ApiError extends Error {
   override name = "ApiError";

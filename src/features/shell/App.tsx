@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Jack } from "@/components/ui/Jack";
+import { ChatView } from "@/features/chat/ChatView";
 import { SetupScreen } from "@/features/connections/SetupScreen";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 import { useActiveConnection, useConnections } from "@/state/connections";
@@ -42,11 +43,7 @@ export function App() {
         </header>
         <main className="min-h-0 overflow-y-auto">
           {ready && !connection && <SetupScreen />}
-          {connection && (
-            <p className="p-6">
-              {connection.name} is ready with {connection.model}.
-            </p>
-          )}
+          {connection && <ChatView connection={connection} />}
         </main>
       </div>
 

@@ -7,7 +7,7 @@ import {
   scopeOf,
   type NetworkFacts,
 } from "@/lib/errors";
-import { ApiError } from "@/lib/providers/types";
+import { ApiError, InterruptedError } from "@/lib/providers/types";
 
 const facts: NetworkFacts = {
   online: true,
@@ -32,7 +32,6 @@ describe("network failures", () => {
       { localNetworkDenied: true },
     ],
     ["cors", ollama, { reachable: true }],
-    ["interrupted", { ...ollama, started: true }, {}],
   ] as const)("explains %s", (kind, context, changed) => {
     const failure = explainNetworkFailure(context, { ...facts, ...changed });
     expect(failure.kind).toBe(kind);
@@ -70,6 +69,10 @@ describe("API failures", () => {
   it("says how long to wait", () => {
     expect(explainApiError(new ApiError(429, "", 30), "openrouter").help).toContain("30 seconds");
     expect([formatWait(1), formatWait(600)]).toEqual(["1 second", "10 minutes"]);
+  });
+
+  it("explains a reply that was cut off", async () => {
+    expect((await explain(new InterruptedError(), custom)).kind).toBe("interrupted");
   });
 
   it("explains an address that returns a web page", async () => {

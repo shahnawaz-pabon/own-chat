@@ -44,6 +44,7 @@ export function createMockServer() {
   return createServer(async (request, response) => {
     response.setHeader("Access-Control-Allow-Origin", "*");
     response.setHeader("Access-Control-Allow-Headers", "*, Authorization");
+    response.setHeader("Access-Control-Expose-Headers", "Retry-After");
     if (request.method === "OPTIONS") return response.writeHead(204).end();
 
     const json = (status, value, headers = {}) => {
@@ -82,7 +83,10 @@ export function createMockServer() {
 
     for (const [index, piece] of (answer.match(/[\s\S]{1,12}/g) ?? []).entries()) {
       if (response.destroyed) return;
-      if (prompt.startsWith("/break") && index === 1) return response.destroy();
+      if (prompt.startsWith("/break") && index === 1) {
+        await sleep(150);
+        return response.destroy();
+      }
       send({ content: piece });
       await sleep(prompt.startsWith("/slow") ? 50 : 1);
     }
