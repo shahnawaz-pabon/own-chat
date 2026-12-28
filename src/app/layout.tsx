@@ -1,16 +1,33 @@
 import "@/styles/globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { themeScript } from "@/features/theme/theme";
 
 export const metadata: Metadata = {
   title: "Own Chat",
-  description: "A chat interface for any OpenAI-compatible API.",
+  description:
+    "An open-source chat app for any OpenAI-compatible API. Bring your own key or run your own server.",
+  referrer: "no-referrer",
 };
 
-export default function Layout({ children }: { children: ReactNode }) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#d5d1c9" },
+    { media: "(prefers-color-scheme: dark)", color: "#131210" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-gray-900 text-white">{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* oxlint-disable-next-line react/no-danger -- a constant string, never user content */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,9 +1,5 @@
-import ChatUI from "@/components/Chat";
+import { App } from "@/features/shell/App";
 
 export default function Home() {
-  return (
-    <main className="flex h-screen items-center justify-center">
-      <ChatUI />
-    </main>
-  );
+  return <App />;
 }
