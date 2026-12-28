@@ -63,10 +63,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: root
-            base-path: ""
-          - name: sub-path
-            base-path: /own-chat
+          - { name: chromium, browser: chromium, base-path: "" }
+          - { name: "chromium, sub-path", browser: chromium, base-path: /own-chat }
+          - { name: firefox, browser: firefox, base-path: "" }
+          - { name: webkit, browser: webkit, base-path: "" }
     env:
       BASE_PATH: ${{ matrix.base-path }}
     steps:
@@ -76,11 +76,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.name }}
+          name: playwright-report-${{ matrix.browser }}-${{ strategy.job-index }}
           path: playwright-report

@@ -5,7 +5,7 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.describe("at 320 pixels wide", () => {
-  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true });
 
   test("setup fits", async ({ page }) => {
     await page.goto("./");
