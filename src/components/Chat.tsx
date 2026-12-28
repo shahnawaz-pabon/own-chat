@@ -6,13 +6,9 @@ import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Send, Paperclip, PanelLeftOpen, PanelLeftClose } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { sendMessage } from "@/utils/api";
-// @ts-ignore
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-// @ts-ignore
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/cjs/styles/prism';
 
 interface Message {
-    id: any;
+    id: number;
     content: string;
     role: 'user' | 'bot';
 }
@@ -24,7 +20,7 @@ export default function ChatUI() {
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
-    const [model, setModel] = useState<string>("deepseek-r1:8b"); // Default model
+    const model = "deepseek-r1:8b";
     const [codeCopyButtonText, setCodeCopyButtonText] = useState<string>("Copy");
 
     useEffect(() => {
@@ -32,7 +28,7 @@ export default function ChatUI() {
     }, [messages]);
 
     const handleSend = async () => {
-        if (!input && !file) return;
+        if (loading || (!input && !file)) return;
         setLoading(true);
 
         try {
@@ -111,7 +107,7 @@ export default function ChatUI() {
                                     <ReactMarkdown
                                         components={{
                                             code(props) {
-                                                const { children, className, node, ...rest } = props;
+                                                const { children, className } = props;
                                                 const match = /language-(\w+)/.exec(className || '');
                                                 const codeText = String(children).trim();
                                                 const language = match ? match[1] : 'plaintext';
@@ -135,19 +131,10 @@ export default function ChatUI() {
                                                                 {codeCopyButtonText}
                                                             </button>
                                                         </div>
-                                                        <SyntaxHighlighter
-                                                            {...rest}
-                                                            style={vscDarkPlus}
-                                                            showLineNumbers={true}
-                                                            customStyle={{ background: 'none' }}
-                                                            language={language}
-                                                            PreTag="div"
-                                                        >
-                                                            {codeText}
-                                                        </SyntaxHighlighter>
+                                                        <pre className="overflow-x-auto p-4"><code className={className}>{codeText}</code></pre>
                                                     </div>
                                                 ) : (
-                                                    <code {...rest} className={className}>
+                                                    <code className={className}>
                                                         {children}
                                                     </code>
                                                 );
