@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Chat with any OpenAI-compatible API, with setup for OpenRouter, Ollama, LM Studio and custom
+  servers, and a connection test that explains problems in plain language
+- Streaming replies that can be stopped and regenerated, and messages that can be edited and resent
+- Markdown, tables, LaTeX, highlighted code with copy buttons, and a separate view for reasoning
+- Chat history in the browser, with search, rename, delete, export and import
+- Model picker, system prompt, temperature and max tokens for each chat
+- Text attachments, and images for models that accept them
+- Light and dark themes, a mobile layout and keyboard shortcuts
+- API keys that are forgotten with the tab unless “Remember me” is on, and a button that deletes all
+  data
+- Three ways to run it: GitHub Pages, `npx own-chat` and a Docker image
+- An optional demo Worker for free models, off by default
