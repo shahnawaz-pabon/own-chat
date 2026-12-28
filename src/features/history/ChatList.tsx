@@ -29,6 +29,7 @@ function RenameDialog({ chat, onClose }: { chat: Chat; onClose: () => void }) {
           {(props) => (
             <TextInput
               {...props}
+              data-autofocus
               value={title}
               maxLength={120}
               onChange={(event) => setTitle(event.target.value)}
@@ -104,6 +105,11 @@ export function ChatList({ onOpen }: { onOpen?: () => void }) {
         </p>
       )}
 
+      <output className={loaded && !found.length ? "px-4 py-2 text-sm text-muted" : "sr-only"}>
+        {loaded && !found.length && (query ? "No chats match your search." : "No chats yet.")}
+        {query && found.length > 0 && `${found.length} found`}
+      </output>
+
       <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {found.map((chat) => (
           <li
@@ -141,11 +147,6 @@ export function ChatList({ onOpen }: { onOpen?: () => void }) {
           </li>
         ))}
       </ul>
-
-      <output className={loaded && !found.length ? "px-5 pb-5 text-sm text-muted" : "sr-only"}>
-        {loaded && !found.length && (query ? "No chats match your search." : "No chats yet.")}
-        {query && found.length > 0 && `${found.length} found`}
-      </output>
 
       {task?.type === "rename" && <RenameDialog chat={task.chat} onClose={() => setTask(null)} />}
       {task?.type === "delete" && <DeleteDialog chat={task.chat} onClose={() => setTask(null)} />}

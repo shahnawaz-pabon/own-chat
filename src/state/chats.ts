@@ -5,6 +5,7 @@ import {
   titleFrom,
   toApiMessages,
   type Chat,
+  type ChatOptions,
   type Message,
 } from "@/lib/chat";
 import { explain } from "@/lib/errors";
@@ -24,7 +25,12 @@ interface ChatStore {
   loaded: boolean;
   /** The browser refused to save. */
   saveFailed: boolean;
+  /** Options for the chat that has not been started yet. */
+  draft: ChatOptions;
   open: (id: string | null) => void;
+  /** Changes the open chat's model, or the default model while no chat is open. */
+  chooseModel: (model: string) => void;
+  setOptions: (options: ChatOptions) => void;
   rename: (id: string, title: string) => void;
   remove: (id: string) => void;
   send: (text: string) => void;
@@ -85,7 +91,12 @@ export const useChats = create<ChatStore>()((set, get) => {
 
     try {
       const { adapter, endpoint } = connect(connection);
-      const request = { model: chat.model, messages: toApiMessages(chat) };
+      const request = {
+        model: chat.model,
+        messages: toApiMessages(chat),
+        temperature: chat.temperature,
+        maxTokens: chat.maxTokens,
+      };
       for await (const delta of adapter.streamChat(endpoint, request, controller.signal)) {
         raw += delta.text ?? "";
         separate += delta.reasoning ?? "";
@@ -134,10 +145,23 @@ export const useChats = create<ChatStore>()((set, get) => {
     currentId: null,
     streaming: new Set(),
 
+    draft: {},
     loaded: false,
     saveFailed: false,
 
     open: (currentId) => set({ currentId }),
+
+    chooseModel: (model) => {
+      const { currentId } = get();
+      if (currentId) update(currentId, (chat) => ({ ...chat, model }));
+      else useConnections.getState().setModel(model);
+    },
+
+    setOptions: (options) => {
+      const { currentId } = get();
+      if (currentId) update(currentId, (chat) => ({ ...chat, ...options }));
+      else set({ draft: options });
+    },
 
     rename: (id, title) => {
       const name = title.trim();
@@ -156,7 +180,10 @@ export const useChats = create<ChatStore>()((set, get) => {
       const connection = activeConnection();
       const { currentId } = get();
       if (!connection || !text.trim() || (currentId && controllers.has(currentId))) return;
-      const chat = (currentId && find(currentId)) || createChat(connection.model);
+      const chat = (currentId && find(currentId)) || {
+        ...createChat(connection.model),
+        ...get().draft,
+      };
       const next: Chat = {
         ...chat,
         title: chat.messages.length ? chat.title : titleFrom(text),
@@ -166,6 +193,7 @@ export const useChats = create<ChatStore>()((set, get) => {
       set(({ chats }) => ({
         chats: [next, ...chats.filter(({ id }) => id !== chat.id)],
         currentId: chat.id,
+        draft: {},
       }));
       void reply(chat.id);
     },

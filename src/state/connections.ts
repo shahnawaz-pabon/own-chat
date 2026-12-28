@@ -16,6 +16,8 @@ interface ConnectionStore extends ConnectionState {
   save: (connection: Connection, key: string, remember: boolean) => void;
   remove: (id: string) => void;
   activate: (id: string) => void;
+  /** Sets the model that new chats on the active connection start with. */
+  setModel: (model: string) => void;
 }
 
 export const useConnections = create<ConnectionStore>()((set, get) => {
@@ -48,6 +50,14 @@ export const useConnections = create<ConnectionStore>()((set, get) => {
       const connections = get().connections.filter((item) => item.id !== id);
       const activeId = get().activeId === id ? (connections[0]?.id ?? null) : get().activeId;
       commit({ connections, activeId });
+    },
+
+    setModel: (model) => {
+      const { connections, activeId } = get();
+      commit({
+        connections: connections.map((item) => (item.id === activeId ? { ...item, model } : item)),
+        activeId,
+      });
     },
 
     activate: (activeId) => commit({ connections: get().connections, activeId }),
