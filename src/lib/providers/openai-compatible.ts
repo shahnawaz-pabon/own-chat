@@ -139,3 +139,11 @@ export const openAICompatible: ProviderAdapter = {
     if (!finished) throw new TypeError("The connection closed before the reply was complete");
   },
 };
+
+/** OpenRouter lists its models without a key, so the key needs a request of its own. */
+export const openRouter: ProviderAdapter = {
+  ...openAICompatible,
+  async checkKey(endpoint, signal) {
+    await check(await fetch(`${endpoint.baseUrl}/key`, { headers: headers(endpoint), signal }));
+  },
+};

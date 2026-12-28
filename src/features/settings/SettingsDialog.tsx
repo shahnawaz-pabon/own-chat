@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Dialog } from "@/components/ui/Dialog";
+import { ConnectionList } from "@/features/connections/ConnectionList";
 import { ThemePicker } from "@/features/theme/ThemePicker";
 import { DeleteData } from "./DeleteData";
 
@@ -18,6 +19,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Settings" onClose={onClose}>
       <div className="space-y-6">
+        <Section title="Connections">
+          <ConnectionList />
+        </Section>
         <Section title="Appearance">
           <ThemePicker />
         </Section>

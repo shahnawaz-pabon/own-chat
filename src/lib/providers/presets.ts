@@ -1,4 +1,4 @@
-import { openAICompatible } from "./openai-compatible";
+import { openAICompatible, openRouter } from "./openai-compatible";
 import type { ProviderAdapter } from "./types";
 
 export interface ProviderPreset {
@@ -14,8 +14,12 @@ export interface ProviderPreset {
   adapter: ProviderAdapter;
 }
 
+export const PRESET_IDS = ["openrouter", "ollama", "lmstudio", "custom"] as const;
+
+export type PresetId = (typeof PRESET_IDS)[number];
+
 /** Add a provider here. The setup screen and connection settings read this list. */
-export const PRESETS = {
+export const PRESETS: Record<PresetId, ProviderPreset> = {
   openrouter: {
     name: "OpenRouter",
     summary: "Hundreds of models with one key, including free ones.",
@@ -23,7 +27,7 @@ export const PRESETS = {
     key: "required",
     keyUrl: "https://openrouter.ai/settings/keys",
     editableUrl: false,
-    adapter: openAICompatible,
+    adapter: openRouter,
   },
   ollama: {
     name: "Ollama",
@@ -49,11 +53,7 @@ export const PRESETS = {
     editableUrl: true,
     adapter: openAICompatible,
   },
-} satisfies Record<string, ProviderPreset>;
-
-export type PresetId = keyof typeof PRESETS;
-
-export const PRESET_IDS: PresetId[] = ["openrouter", "ollama", "lmstudio", "custom"];
+};
 
 export const isPresetId = (value: unknown): value is PresetId =>
   typeof value === "string" && Object.hasOwn(PRESETS, value);
