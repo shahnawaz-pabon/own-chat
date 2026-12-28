@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { ConnectionList } from "@/features/connections/ConnectionList";
 import { ThemePicker } from "@/features/theme/ThemePicker";
 import { DeleteData } from "./DeleteData";
+import { TransferChats } from "./TransferChats";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -30,6 +31,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             Chats, connections and keys are stored only in this browser. Messages go straight from
             here to the provider you connect.
           </p>
+          <TransferChats />
           <DeleteData />
         </Section>
       </div>
