@@ -1,0 +1,27 @@
+# Own Chat only:         docker compose up -d
+# With Ollama included:  docker compose --profile ollama up -d
+#                        docker compose exec ollama ollama pull llama3.2
+services:
+  own-chat:
+    image: ghcr.io/shahnawaz-pabon/own-chat:latest
+    ports:
+      # Remove "127.0.0.1:" to reach the app from other devices on your network.
+      - "127.0.0.1:4141:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    ports:
+      # The browser talks to Ollama directly, so it must be reachable from outside the container.
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama:

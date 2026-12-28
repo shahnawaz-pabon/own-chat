@@ -1,0 +1,11 @@
+*
+!cli/server.mjs
+!next.config.ts
+!package.json
+!package-lock.json
+!postcss.config.mjs
+!public
+!scripts
+!src
+!tsconfig.json
+!docker/nginx.conf
