@@ -1,0 +1,37 @@
+{
+  "name": "own-chat",
+  "version": "0.0.0",
+  "description": "A chat interface for any OpenAI-compatible API. Bring your own key or server.",
+  "keywords": [
+    "ai",
+    "chat",
+    "llm",
+    "ollama",
+    "openai-compatible",
+    "openrouter",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/shahnawaz-pabon/own-chat#readme",
+  "bugs": "https://github.com/shahnawaz-pabon/own-chat/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahnawaz-pabon/own-chat.git",
+    "directory": "cli"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "own-chat": "bin.mjs"
+  },
+  "files": [
+    "app",
+    "bin.mjs",
+    "server.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepack": "node prepack.mjs"
+  }
+}

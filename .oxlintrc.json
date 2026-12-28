@@ -43,6 +43,18 @@
         "typescript/no-unsafe-type-assertion": "off",
         "typescript/no-misused-spread": "off"
       }
+    },
+    {
+      "files": ["cli/bin.mjs"],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": ["tests/package.test.mjs"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
     }
   ]
 }
