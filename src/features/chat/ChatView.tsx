@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useAcceptsImages, useModels } from "@/state/models";
 import { useChats, useCurrentChat } from "@/state/chats";
 import type { Connection } from "@/lib/storage/connections";
 import { cableColor, Jack } from "@/components/ui/Jack";
@@ -10,8 +12,12 @@ export function ChatView({ connection }: { connection: Connection }) {
   const chat = useCurrentChat();
   const streaming = useChats((state) => state.streaming);
   const model = chat?.model ?? connection.model;
+  const allowImages = useAcceptsImages(connection, model);
+  const load = useModels((state) => state.load);
   const busy = chat !== undefined && streaming.has(chat.id);
   const last = chat?.messages.at(-1);
+
+  useEffect(() => void load(connection), [connection, load]);
 
   return (
     <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
@@ -24,7 +30,7 @@ export function ChatView({ connection }: { connection: Connection }) {
           <p className="text-muted">Connected through {connection.name}.</p>
         </div>
       )}
-      <Composer model={model} />
+      <Composer model={model} allowImages={allowImages} />
       <output className="sr-only">
         {busy
           ? "The reply is being written."

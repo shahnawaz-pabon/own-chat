@@ -1,55 +1,147 @@
 "use client";
 
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Paperclip, Square } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, IconButton } from "@/components/ui/Button";
+import {
+  AttachmentError,
+  IMAGE_TYPES,
+  MAX_FILES,
+  readAttachment,
+  type Attachment,
+} from "@/lib/attachments";
 import { useChats } from "@/state/chats";
+import { AttachmentList } from "./AttachmentList";
 import { PromptInput } from "./PromptInput";
 
-export function Composer({ model }: { model: string }) {
+interface ComposerProps {
+  model: string;
+  allowImages: boolean;
+}
+
+export function Composer({ model, allowImages }: ComposerProps) {
   const [text, setText] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [problem, setProblem] = useState("");
   const { send, stop, currentId, streaming } = useChats();
   const busy = currentId !== null && streaming.has(currentId);
   const input = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const hasImages = attachments.some(({ kind }) => kind === "image");
+  const blocked = hasImages && !allowImages;
+  const canSend = !busy && !blocked && (text.trim() !== "" || attachments.length > 0);
 
   const submit = () => {
-    if (busy || !text.trim()) return;
-    send(text);
+    if (!canSend) return;
+    send(text, attachments);
     setText("");
+    setAttachments([]);
+    setProblem("");
     input.current?.focus();
   };
 
+  const attach = async (files: File[]) => {
+    const room = MAX_FILES - attachments.length;
+    const problems = files.length > room ? [`You can attach up to ${MAX_FILES} files.`] : [];
+    const added: Attachment[] = [];
+    for (const file of files.slice(0, room)) {
+      try {
+        added.push(await readAttachment(file, allowImages));
+      } catch (error) {
+        problems.push(
+          error instanceof AttachmentError ? error.message : `“${file.name}” could not be read.`,
+        );
+      }
+    }
+    setAttachments((current) => [...current, ...added].slice(0, MAX_FILES));
+    setProblem(problems.join(" "));
+  };
+
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dropping files is an extra; the button does the same
     <form
       className="mx-auto w-full max-w-3xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.preventDefault();
+        void attach([...event.dataTransfer.files]);
+      }}
     >
-      <div className="flex items-end gap-2 rounded-lg border border-line-strong bg-surface p-1.5 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-signal">
-        <PromptInput
-          ref={input}
-          id="composer"
-          aria-label={`Message ${model}`}
-          placeholder="Write a message"
-          className="outline-none"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onSubmit={submit}
-        />
-        {busy ? (
-          // Separate keys: a reused element would turn into a submit button during the click.
-          <Button key="stop" onClick={() => stop(currentId)}>
-            <Square aria-hidden className="size-3.5 fill-current" />
-            Stop
-          </Button>
-        ) : (
-          <Button key="send" type="submit" variant="primary" disabled={!text.trim()}>
-            <ArrowUp aria-hidden className="size-4" />
-            Send
-          </Button>
+      <p role="alert" className="text-sm text-danger not-empty:pb-2">
+        {problem || (blocked && "This model does not accept images. Remove them or switch models.")}
+      </p>
+      <div className="rounded-lg border border-line-strong bg-surface p-1.5 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-signal">
+        {attachments.length > 0 && (
+          <div className="p-1.5">
+            <AttachmentList
+              attachments={attachments}
+              onRemove={(id) => setAttachments((list) => list.filter((item) => item.id !== id))}
+            />
+          </div>
         )}
+        <div className="flex items-end gap-1">
+          <IconButton
+            label={allowImages ? "Attach text files or images" : "Attach text files"}
+            className="my-0.5"
+            onClick={() => picker.current?.click()}
+          >
+            <Paperclip aria-hidden />
+          </IconButton>
+          <input
+            ref={picker}
+            type="file"
+            multiple
+            aria-label="Files to attach"
+            className="hidden"
+            accept={
+              allowImages ? undefined : "text/*,.md,.json,.csv,.log,.yaml,.yml,.toml,.xml,.svg"
+            }
+            onChange={(event) => {
+              const files = [...(event.target.files ?? [])];
+              event.target.value = "";
+              void attach(files);
+            }}
+          />
+          <PromptInput
+            ref={input}
+            id="composer"
+            aria-label={`Message ${model}`}
+            placeholder="Write a message"
+            className="outline-none"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onPaste={(event) => {
+              const files = [...event.clipboardData.files].filter(({ type }) =>
+                IMAGE_TYPES.includes(type),
+              );
+              // Copied text from some apps comes with a picture of itself. Prefer the text.
+              if (!files.length || event.clipboardData.types.includes("text/plain")) return;
+              event.preventDefault();
+              void attach(files);
+            }}
+            onSubmit={submit}
+          />
+          {busy ? (
+            // Separate keys: a reused element would turn into a submit button during the click.
+            <Button key="stop" onClick={() => stop(currentId)}>
+              <Square aria-hidden className="size-3.5 fill-current" />
+              Stop
+            </Button>
+          ) : (
+            <Button key="send" type="submit" variant="primary" disabled={!canSend}>
+              <ArrowUp aria-hidden className="size-4" />
+              Send
+            </Button>
+          )}
+        </div>
       </div>
     </form>
   );

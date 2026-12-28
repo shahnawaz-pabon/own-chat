@@ -36,9 +36,14 @@ export const useModels = create<ModelStore>()((set, get) => {
   };
 });
 
-export function useModelInfo(connectionId: string, model: string): ModelInfo | undefined {
-  return useModels(({ lists }) => {
-    const list = lists[connectionId];
-    return list?.state === "ready" ? list.models.find(({ id }) => id === model) : undefined;
-  });
+/** What the provider says about a model. Undefined until its list has loaded. */
+export function findModel(connectionId: string, model: string): ModelInfo | undefined {
+  const list = useModels.getState().lists[connectionId];
+  return list?.state === "ready" ? list.models.find(({ id }) => id === model) : undefined;
+}
+
+export function useAcceptsImages(connection: Connection, model: string): boolean {
+  return (
+    useModels(() => findModel(connection.id, model)?.images) ?? connection.allowImages ?? false
+  );
 }
