@@ -1,6 +1,7 @@
 name: Release
 
 # Publishing a release on GitHub starts all of this. Nothing is published before that.
+# The npm package is published by hand. See “Releases” in README.md.
 on:
   release:
     types: [published]
@@ -66,30 +67,6 @@ jobs:
           path: out
       - id: deploy
         uses: actions/deploy-pages@v5
-
-  npm:
-    name: npm
-    needs: verify
-    # npm needs a first version, published by hand, before it can trust this workflow.
-    if: ${{ vars.NPM_TRUSTED_PUBLISHING == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      id-token: write
-    environment: npm
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - run: npm ci
-      - run: npm run build
-      - run: npm publish --access public --tag "$NPM_TAG"
-        working-directory: cli
-        env:
-          NPM_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
 
   docker:
     name: Docker image
