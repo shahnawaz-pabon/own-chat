@@ -51,6 +51,20 @@ you choose. Keys are forgotten when you close the tab, unless you turn on **Reme
   [run it with Docker](https://github.com/shahnawaz-pabon/own-chat#with-docker)
 - [Report a problem](https://github.com/shahnawaz-pabon/own-chat/issues)
 
+## Support the project
+
+Own Chat is free and open source, with no ads, no account and no tracking. I build and maintain it in
+my own time. If it is useful to you, a coffee helps me keep fixing bugs, supporting new providers and
+adding features.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/shahnawazhossan)
+
+Not able to give money? These help just as much:
+
+- [Star the repository](https://github.com/shahnawaz-pabon/own-chat) so that others can find it
+- [Report a bug or suggest a feature](https://github.com/shahnawaz-pabon/own-chat/issues/new/choose)
+- Tell a friend who runs their own models
+
 ## License
 
 [MIT](https://github.com/shahnawaz-pabon/own-chat/blob/main/LICENSE)

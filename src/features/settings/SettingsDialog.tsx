@@ -38,6 +38,14 @@ function MotionChoice() {
   );
 }
 
+function SupportLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="text-accent underline">
+      {children}
+    </a>
+  );
+}
+
 interface SettingsDialogProps {
   onClose: () => void;
   onShowShortcuts: () => void;
@@ -64,6 +72,20 @@ export function SettingsDialog({ onClose, onShowShortcuts }: SettingsDialogProps
           </p>
           <TransferChats />
           <DeleteData />
+        </Section>
+        <Section title="Support Own Chat">
+          <p className="text-sm text-muted">
+            Own Chat is free and open source, with no ads or tracking. If it is useful to you, you
+            can help keep it going.
+          </p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            <SupportLink href="https://www.buymeacoffee.com/shahnawazhossan">
+              Buy me a coffee
+            </SupportLink>
+            <SupportLink href="https://github.com/shahnawaz-pabon/own-chat">
+              Star it on GitHub
+            </SupportLink>
+          </p>
         </Section>
       </div>
     </Dialog>
