@@ -128,6 +128,39 @@ npm run dev
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and conventions, and
 [docs/providers.md](docs/providers.md) to add a provider.
 
+## Releases
+
+For maintainers. The site and the Docker image are published automatically, and the npm package by
+hand.
+
+1. On a branch, run `npm run release:prepare 1.2.3`, then open and merge a pull request.
+2. Create the GitHub release. This deploys the public site and publishes the Docker image:
+
+   ```bash
+   gh release create v1.2.3 --target main --title v1.2.3 --generate-notes
+   ```
+
+3. Publish the npm package from the same commit. You need Node.js 24, access to the package on npm
+   and two-factor authentication:
+
+   ```bash
+   git fetch --tags && git switch --detach v1.2.3
+   npm ci
+   npm run build
+   npm run test:package
+   cd cli
+   npm login
+   npm publish --access public
+   ```
+
+   For a pre-release, add `--tag next` to the last command.
+
+4. Check the result with `npm view own-chat dist-tags`, then return to your branch with
+   `git switch main`.
+
+A version on npm cannot be replaced, so fix mistakes with a new version. If npm shows a new version as
+staged, approve it under **Staged Packages** on npmjs.com.
+
 ## License
 
 [MIT](LICENSE)
