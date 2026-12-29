@@ -51,14 +51,49 @@ No test needs an API key.
 ## Releases (maintainers)
 
 1. On a branch, run `npm run release:prepare 1.2.3`, then open and merge a pull request.
-2. Create a GitHub release with the new tag `v1.2.3` on `main`.
+2. Check that npm trusts the release workflow (see below).
+3. Create a GitHub release with the new tag on `main`:
+   `gh release create v1.2.3 --target main --title v1.2.3 --generate-notes`.
+4. Watch the release workflow with `gh run watch`, then check npm with
+   `npm view own-chat dist-tags` and `npx own-chat@latest --version`.
 
 Publishing the release deploys the public site, and publishes the npm package and the Docker image.
+A version on npm cannot be replaced, so fix mistakes with a new version.
 
-The npm package needs this once:
+### Let the workflow publish to npm
 
-1. Publish the first version by hand: `npm run build`, then `npm login` and
-   `npm publish --access public` in `cli`.
-2. In the package settings on npmjs.com, add a trusted publisher for this repository with the workflow
-   `release.yml` and the environment `npm`, and allow `npm publish`.
-3. Add the repository variable `NPM_TRUSTED_PUBLISHING` with the value `true`.
+This is needed once. In the [package settings](https://www.npmjs.com/package/own-chat/access) on
+npmjs.com, add a trusted publisher for GitHub Actions:
+
+| Field          | Value             |
+| -------------- | ----------------- |
+| Owner          | `shahnawaz-pabon` |
+| Repository     | `own-chat`        |
+| Workflow       | `release.yml`     |
+| Environment    | `npm`             |
+| Allowed action | `npm publish`     |
+
+Add it just before a release, because npm removes a new trusted publisher that has not published
+within 2 days. The npm job only runs while the repository variable `NPM_TRUSTED_PUBLISHING` is
+`true`.
+
+### Publish to npm by hand
+
+Use this if the workflow cannot publish. You need access to the package on npm, and two-factor
+authentication.
+
+1. On the commit of the release, run `npm ci` and `npm run build` in the repository root, without
+   `BASE_PATH`.
+2. Run `npm run test:package`.
+3. In `cli`, run `npm login`, then `npm publish --access public --dry-run` to check the contents.
+4. Run `npm publish --access public`. Add `--tag next` for a pre-release.
+
+### If npm shows version 0.0.0-stage
+
+`0.0.0-stage` is npm's placeholder for a new package whose first version is waiting for approval.
+Approve that version under **Staged Packages** on npmjs.com, or with npm 11.15 or later:
+
+```bash
+npm stage list own-chat
+npm stage approve <stage-id>
+```
