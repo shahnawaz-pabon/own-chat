@@ -6,6 +6,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Changed
+
+- The npm page now shows a screenshot, the features, the options and links to the guides
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
