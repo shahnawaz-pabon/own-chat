@@ -23,7 +23,7 @@ export function Reasoning({ text, thinking }: { text: string; thinking: boolean 
         {thinking ? "Thinking…" : "Reasoning"}
       </button>
       {open && (
-        <div className="mt-1 rounded-md border border-dashed border-line px-4 py-3 text-[0.94rem] break-words whitespace-pre-wrap text-muted">
+        <div className="mt-1 rounded-2xl bg-surface px-4 py-3 text-[0.94rem] break-words whitespace-pre-wrap text-muted">
           {text}
         </div>
       )}

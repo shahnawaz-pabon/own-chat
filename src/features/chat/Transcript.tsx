@@ -44,12 +44,32 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
   // Runs after every render, because any change can make the conversation taller.
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (followedCount.current !== count) {
+    if (!element) return;
+    const sent = followedCount.current !== count;
+    if (sent) {
       followedCount.current = count;
       follow.current = true;
     }
-    if (follow.current && element) element.scrollTop = element.scrollHeight;
+    const scrolledUp = element.scrollTop < lastTop.current - 1;
+    if (follow.current && (sent || !scrolledUp)) {
+      element.scrollTop = element.scrollHeight;
+      lastTop.current = element.scrollTop;
+    }
   });
+
+  // Formulas, highlighted code and images can also grow after they were rendered.
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    const content = element?.firstElementChild;
+    if (!element || !content) return;
+    const observer = new ResizeObserver(() => {
+      // The reader may have just scrolled up, before the browser has reported it.
+      const scrolledUp = element.scrollTop < lastTop.current - 1;
+      if (follow.current && !scrolledUp) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="relative min-h-0">
@@ -61,7 +81,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
         tabIndex={0}
         className="h-full overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto max-w-3xl px-4 pt-8">
+        <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
           <h2 className="sr-only">{chat.title}</h2>
           {messages.map((message) => (
             <MessageItem key={message.id} chatId={chat.id} message={message} busy={busy} />
@@ -70,7 +90,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
       </section>
       {!following && (
         <Button
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-md"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 animate-rise rounded-full! shadow-lift"
           onClick={() => change(true)}
         >
           <ArrowDown aria-hidden className="size-4" />

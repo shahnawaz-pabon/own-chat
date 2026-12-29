@@ -66,7 +66,7 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dropping files is an extra; the button does the same
     <form
-      className="mx-auto w-full max-w-3xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="mx-auto w-full max-w-3xl px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -83,7 +83,7 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
       <p role="alert" className="text-sm text-danger not-empty:pb-2">
         {problem || (blocked && "This model does not accept images. Remove them or switch models.")}
       </p>
-      <div className="rounded-lg border border-line-strong bg-surface p-1.5 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-signal">
+      <div className="rounded-[1.75rem] border border-line-strong bg-panel p-1.5 shadow-lift transition-[border-color,box-shadow] has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/25">
         {attachments.length > 0 && (
           <div className="p-1.5">
             <AttachmentList
@@ -95,7 +95,7 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
         <div className="flex items-end gap-1">
           <IconButton
             label={allowImages ? "Attach text files or images" : "Attach text files"}
-            className="my-0.5"
+            className="my-0.5 rounded-full!"
             onClick={() => picker.current?.click()}
           >
             <Paperclip aria-hidden />
@@ -136,14 +136,21 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
           />
           {busy ? (
             // Separate keys: a reused element would turn into a submit button during the click.
-            <Button key="stop" onClick={() => stop(currentId)}>
+            <Button key="stop" className="shrink-0 rounded-full!" onClick={() => stop(currentId)}>
               <Square aria-hidden className="size-3.5 fill-current" />
               Stop
             </Button>
           ) : (
-            <Button key="send" type="submit" variant="primary" disabled={!canSend}>
-              <ArrowUp aria-hidden className="size-4" />
-              <span className="max-sm:sr-only">Send</span>
+            <Button
+              key="send"
+              type="submit"
+              variant="primary"
+              aria-label="Send"
+              title="Send"
+              className="size-11 shrink-0 rounded-full! p-0!"
+              disabled={!canSend}
+            >
+              <ArrowUp aria-hidden className="size-5" />
             </Button>
           )}
         </div>

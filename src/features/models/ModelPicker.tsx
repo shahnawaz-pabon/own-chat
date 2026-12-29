@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { FailureNotice } from "@/components/ui/FailureNotice";
 import { Field, inputClass, TextInput } from "@/components/ui/Field";
-import { cableColor, Jack } from "@/components/ui/Jack";
+import { ModelBadge } from "@/components/ui/ModelBadge";
 import type { ModelInfo } from "@/lib/providers/types";
 import type { Connection } from "@/lib/storage/connections";
 import { useChats } from "@/state/chats";
@@ -114,16 +114,18 @@ export function ModelPicker({ connection, model, onClose }: ModelPickerProps) {
                 type="button"
                 aria-current={item.id === model ? "true" : undefined}
                 onClick={() => choose(item.id)}
-                className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-ink/5"
+                className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-surface aria-current:bg-accent-soft"
               >
-                <Jack color={item.id === model ? cableColor(item.id) : undefined} />
+                <ModelBadge model={item.id} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate label">{item.name}</span>
                   <span className="block truncate text-sm text-muted">
                     {[item.name !== item.id && item.id, describe(item)].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                {item.id === model && <Check aria-hidden className="size-5 shrink-0" />}
+                {item.id === model && (
+                  <Check aria-hidden className="mr-1 size-5 shrink-0 text-accent" />
+                )}
               </button>
             </li>
           ))}

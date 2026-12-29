@@ -124,3 +124,16 @@ for (const [command, thought] of [
     await expect(replies(page).last()).not.toContainText(thought);
   });
 }
+
+test("the end of a reply stays visible while formulas and code finish loading", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await openConnected(page);
+  await send(page, "/markdown");
+  await expect(replies(page).locator(".katex").first()).toBeVisible();
+  await expect(replies(page).locator("code span[style]").first()).toBeAttached();
+  await expect(replies(page).getByRole("button", { name: "Regenerate" })).toBeInViewport({
+    ratio: 1,
+  });
+});

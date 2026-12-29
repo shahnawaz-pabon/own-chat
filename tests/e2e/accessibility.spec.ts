@@ -56,7 +56,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("setup and a first message work with the keyboard only", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari leaves buttons out of the Tab order by default");
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /Plug in a model/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Connect a model/ })).toBeVisible();
   const tabTo = async (
     name: string | RegExp,
     role: "radio" | "textbox" | "button" | "combobox",

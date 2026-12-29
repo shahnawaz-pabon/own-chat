@@ -1,18 +1,20 @@
 "use client";
 
-import { Menu, Settings2, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Menu, Settings2, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { Jack } from "@/components/ui/Jack";
+import { ModelBadge } from "@/components/ui/ModelBadge";
+import { Wordmark } from "@/components/ui/Wordmark";
 import { SetupScreen } from "@/features/connections/SetupScreen";
 import { ChatList } from "@/features/history/ChatList";
+import { useAnimatedFavicon } from "@/features/motion/favicon";
 import { useShortcuts } from "@/features/shortcuts/shortcuts";
+import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { useChats, useCurrentChat } from "@/state/chats";
 import { useActiveConnection, useConnections } from "@/state/connections";
 import { startPersistence } from "@/state/persistence";
-import { PatchStrip } from "./PatchStrip";
 
 // Loaded after the first screen is visible, so that it appears sooner.
 const loadChat = () => import("@/features/chat/ChatView");
@@ -64,25 +66,25 @@ export function App() {
     }
   });
 
+  useAnimatedFavicon();
   useEffect(load, [load]);
   useEffect(startPersistence, []);
   useEffect(preload, []);
 
   return (
-    <div className="grid h-dvh grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="grid h-dvh grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)]">
       <nav
         aria-label="Chats"
-        className="hidden min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] border-r border-line md:grid"
+        className="hidden min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid"
       >
-        <p className="flex h-14 items-center gap-2.5 px-4 text-lg label">
-          <Jack color="var(--cable-1)" />
-          Own Chat
+        <p className="flex h-17 items-center px-5 pt-2">
+          <Wordmark />
         </p>
         <ChatList />
       </nav>
 
-      <div className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] bg-panel">
-        <header className="flex h-14 items-center gap-1 border-b border-line px-2">
+      <div className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-panel glow md:my-2.5 md:mr-2.5 md:rounded-3xl md:shadow-lift">
+        <header className="flex h-15 items-center gap-1 px-2 sm:px-3">
           <h1 className="sr-only">Own Chat</h1>
           <IconButton
             label="Open chat list"
@@ -91,14 +93,21 @@ export function App() {
           >
             <Menu aria-hidden />
           </IconButton>
+          {!connection && <Wordmark className="ml-1 md:hidden" />}
           {connection && (
-            <PatchStrip
-              connection={connection}
-              model={model}
-              onChooseModel={() => setPanel("models")}
-            />
+            <button
+              type="button"
+              onClick={() => setPanel("models")}
+              aria-label={`Model: ${model}. Change model`}
+              className="flex min-h-10 min-w-0 items-center gap-2 rounded-2xl bg-surface pr-3 pl-1.5 transition-colors hover:bg-accent-soft"
+            >
+              <ModelBadge model={model} className="size-7! rounded-lg! text-sm!" />
+              <span className="truncate text-[0.95rem] label">{model}</span>
+              <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
+            </button>
           )}
           <span className="ml-auto flex shrink-0">
+            <ThemeToggle />
             {connection && (
               <IconButton label="Chat controls" onClick={() => setPanel("controls")}>
                 <SlidersHorizontal aria-hidden />

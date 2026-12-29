@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { composer, openConnected, replies, send } from "./helpers";
+import { composer, openConnected, replies, send, SERVER } from "./helpers";
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -9,7 +9,7 @@ test.describe("at 320 pixels wide", () => {
 
   test("setup fits", async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByRole("heading", { name: /Plug in a model/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Connect a model/ })).toBeVisible();
     expect(await overflow(page)).toBe(0);
     for (const provider of ["Custom server", "Ollama", "OpenRouter"]) {
       await page.getByText(provider, { exact: true }).click();
@@ -87,3 +87,32 @@ test("a long chat title stays inside the sidebar", async ({ page }) => {
     expect((box?.x ?? 0) + (box?.width ?? 9999)).toBeLessThanOrEqual(edge);
   }
 });
+
+for (const [width, height] of [
+  [1440, 780],
+  [1366, 650],
+  [1280, 600],
+  [768, 1024],
+  [390, 844],
+  [390, 664],
+  [360, 640],
+] as const) {
+  test(`home keeps its size and needs no scrolling at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const hidden = () =>
+      page.locator("main").evaluate((element) => element.scrollHeight - element.clientHeight);
+    const box = page.locator(".setup-screen form").locator("..");
+    const before = await box.boundingBox();
+    for (const provider of ["OpenRouter", "Ollama", "LM Studio", "Custom server"]) {
+      await page.getByText(provider, { exact: true }).click();
+      await expect(page.getByRole("radio", { name: provider })).toBeChecked();
+      expect(await hidden(), provider).toBe(0);
+      expect(await box.boundingBox(), provider).toEqual(before);
+    }
+    await page.getByRole("textbox", { name: "Server address" }).fill(SERVER);
+    await page.getByRole("button", { name: "Test connection" }).click();
+    await expect(page.getByText(/^Connected\./)).toBeVisible();
+    expect(await hidden(), "after a test").toBe(0);
+  });
+}

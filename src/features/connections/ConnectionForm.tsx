@@ -1,10 +1,12 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, Info } from "lucide-react";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { FailureNotice } from "@/components/ui/FailureNotice";
 import { Field, TextInput } from "@/components/ui/Field";
+import { success } from "@/features/motion/animations";
+import { Lottie } from "@/features/motion/Lottie";
 import { explain, type Failure } from "@/lib/errors";
 import { newId } from "@/lib/id";
 import { normalizeBaseUrl } from "@/lib/providers/openai-compatible";
@@ -36,6 +38,9 @@ function parseUrl(value: string): string | null {
     return null;
   }
 }
+
+/** Brings a failure into view on screens that are too small to show everything. */
+const reveal = (element: HTMLElement | null) => element?.scrollIntoView({ block: "nearest" });
 
 /** Free models first, so a new user's first message does not fail for lack of credit. */
 const suggestModel = (models: ModelInfo[]) =>
@@ -111,114 +116,135 @@ export function ConnectionForm({ preset, connection, onDone, onCancel }: Connect
   const models = test.state === "ok" ? test.models : [];
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-5">
-      {editableUrl && (
-        <Field
-          label="Server address"
-          hint={preset === "custom" ? "The base URL, which usually ends in /v1." : undefined}
-          error={showErrors ? errors.url : undefined}
-        >
-          {(props) => (
-            <TextInput
-              {...props}
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://api.example.com/v1"
-              value={url}
-              onChange={(event) => change(() => setUrl(event.target.value))}
-            />
-          )}
-        </Field>
-      )}
+    <form noValidate onSubmit={submit} className="@container flex grow flex-col gap-3 tall:gap-4">
+      <div className="grid gap-x-4 gap-y-2.5 @min-[26rem]:grid-cols-2 tall:gap-y-3.5">
+        {editableUrl && (
+          <div className={keyRule === "none" ? "col-span-full" : ""}>
+            <Field label="Server address" error={showErrors ? errors.url : undefined}>
+              {(props) => (
+                <TextInput
+                  {...props}
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="https://api.example.com/v1"
+                  value={url}
+                  onChange={(event) => change(() => setUrl(event.target.value))}
+                />
+              )}
+            </Field>
+          </div>
+        )}
 
-      {keyRule !== "none" && (
-        <>
+        {keyRule !== "none" && (
+          <div className={editableUrl ? "" : "col-span-full"}>
+            <Field
+              label={keyRule === "optional" ? "API key (optional)" : "API key"}
+              aside={
+                keyUrl && (
+                  <a
+                    href={keyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm text-accent underline"
+                  >
+                    Create a key<span className="sr-only"> on {name}</span>
+                  </a>
+                )
+              }
+              error={showErrors ? errors.key : undefined}
+            >
+              {(props) => (
+                <TextInput
+                  {...props}
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={key}
+                  onChange={(event) => change(() => setKey(event.target.value))}
+                />
+              )}
+            </Field>
+          </div>
+        )}
+
+        <div className="col-span-full">
           <Field
-            label={keyRule === "optional" ? "API key (optional)" : "API key"}
-            hint={
-              keyUrl && (
-                <a
-                  href={keyUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-signal-text underline"
-                >
-                  Create a key on {name}
-                </a>
-              )
+            label="Model"
+            aside={
+              <span aria-live="polite" className="min-w-0 text-sm text-ok">
+                {test.state === "ok" && (
+                  <span className="flex items-center gap-1.5">
+                    <Lottie animation={success} loop={false} className="-my-1 size-7">
+                      <CircleCheck className="size-5" />
+                    </Lottie>
+                    {models.length === 0
+                      ? "Connected. Enter a model name."
+                      : `Connected. ${models.length} ${models.length === 1 ? "model" : "models"} available.`}
+                  </span>
+                )}
+              </span>
             }
-            error={showErrors ? errors.key : undefined}
+            error={showErrors ? errors.model : undefined}
           >
             {(props) => (
-              <TextInput
-                {...props}
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                value={key}
-                onChange={(event) => change(() => setKey(event.target.value))}
-              />
+              <>
+                <TextInput
+                  {...props}
+                  list={`${props.id}-models`}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Test the connection for a list"
+                  value={model}
+                  onChange={(event) => setModel(event.target.value)}
+                />
+                <datalist id={`${props.id}-models`}>
+                  {models.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </datalist>
+              </>
             )}
           </Field>
-          <RememberKey checked={remember} onChange={setRemember} />
-        </>
-      )}
+        </div>
 
-      {notice && <p className="rounded-md border border-line p-3 text-sm">{notice}</p>}
-
-      <Field
-        label="Model"
-        hint="New chats start with this model. You can switch at any time."
-        error={showErrors ? errors.model : undefined}
-      >
-        {(props) => (
-          <>
-            <TextInput
-              {...props}
-              list={`${props.id}-models`}
-              autoComplete="off"
-              spellCheck={false}
-              value={model}
-              onChange={(event) => setModel(event.target.value)}
-            />
-            <datalist id={`${props.id}-models`}>
-              {models.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </datalist>
-          </>
+        {keyRule !== "none" && (
+          <div className={editableUrl ? "" : "col-span-full"}>
+            <RememberKey checked={remember} onChange={setRemember} />
+          </div>
         )}
-      </Field>
-
-      {editableUrl && (
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            className="mt-1 size-4 shrink-0 accent-signal"
-            checked={allowImages}
-            onChange={(event) => setAllowImages(event.target.checked)}
-          />
-          <span>This server’s models accept images</span>
-        </label>
-      )}
-
-      <div aria-live="polite">
-        {test.state === "ok" && (
-          <p className="flex items-center gap-2 text-ok">
-            <CircleCheck aria-hidden className="size-5 shrink-0" />
-            {models.length === 0
-              ? "Connected, but the server lists no models. Enter a model name."
-              : `Connected. ${models.length} ${models.length === 1 ? "model" : "models"} available.`}
-          </p>
+        {editableUrl && (
+          <label
+            className={`flex items-start gap-3 text-[0.95rem] label ${keyRule === "none" ? "col-span-full" : ""}`}
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-accent"
+              checked={allowImages}
+              onChange={(event) => setAllowImages(event.target.checked)}
+            />
+            <span>This server’s models accept images</span>
+          </label>
         )}
       </div>
-      {test.state === "failed" && <FailureNotice failure={test.failure} />}
 
-      <div className="flex flex-wrap gap-2">
+      {test.state === "failed" ? (
+        <div ref={reveal}>
+          <FailureNotice failure={test.failure} />
+        </div>
+      ) : (
+        notice && (
+          <p className="flex gap-2 text-sm leading-snug text-muted">
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+            {notice}
+          </p>
+        )
+      )}
+
+      <div className="mt-auto flex flex-wrap gap-2">
         <Button type="submit" variant="primary">
           {connection ? "Save changes" : "Connect"}
         </Button>

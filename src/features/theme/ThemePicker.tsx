@@ -13,23 +13,25 @@ export function ThemePicker() {
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, (): Theme => "system");
 
   return (
-    <fieldset className="flex">
-      <legend className="mb-1.5 text-sm label">Theme</legend>
-      {OPTIONS.map(({ value, label }) => (
-        <label
-          key={value}
-          className="-ml-px cursor-pointer border border-line-strong px-4 py-2 text-sm label first-of-type:ml-0 first-of-type:rounded-l-md last-of-type:rounded-r-md has-checked:bg-ink has-checked:text-panel has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal"
-        >
-          <input
-            type="radio"
-            name="theme"
-            className="sr-only"
-            checked={theme === value}
-            onChange={() => setTheme(value)}
-          />
-          {label}
-        </label>
-      ))}
+    <fieldset>
+      <legend className="mb-2 text-sm label">Theme</legend>
+      <div className="flex w-fit rounded-2xl bg-surface p-1">
+        {OPTIONS.map(({ value, label }) => (
+          <label
+            key={value}
+            className="cursor-pointer rounded-xl px-4 py-2 text-sm label text-muted transition-colors has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+          >
+            <input
+              type="radio"
+              name="theme"
+              className="sr-only"
+              checked={theme === value}
+              onChange={() => setTheme(value)}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

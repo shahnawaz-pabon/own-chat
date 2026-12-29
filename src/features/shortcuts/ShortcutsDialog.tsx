@@ -4,7 +4,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { SHORTCUTS } from "./shortcuts";
 
 const keyClass =
-  "label inline-block min-w-7 rounded-sm border border-line-strong bg-surface px-1.5 py-0.5 text-center text-sm";
+  "label inline-block min-w-7 rounded-lg border border-line-strong bg-surface px-1.5 py-0.5 text-center text-sm";
 
 function Row({ label, keys }: { label: string; keys: string[] }) {
   return (
