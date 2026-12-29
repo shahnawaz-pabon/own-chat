@@ -72,7 +72,7 @@ export function App() {
     <div className="grid h-dvh grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)]">
       <nav
         aria-label="Chats"
-        className="hidden min-h-0 grid-rows-[auto_minmax(0,1fr)] border-r border-line md:grid"
+        className="hidden min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] border-r border-line md:grid"
       >
         <p className="flex h-14 items-center gap-2.5 px-4 text-lg label">
           <Jack color="var(--cable-1)" />
