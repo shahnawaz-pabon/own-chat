@@ -69,3 +69,21 @@ test("a new chat can be started from the keyboard", async ({ page }) => {
   await expect(page.getByRole("article")).toHaveCount(0);
   await expect(composer(page)).toBeFocused();
 });
+
+test("a long chat title stays inside the sidebar", async ({ page }) => {
+  await openConnected(page);
+  await send(page, "Why does a local model take so long to answer a short question?");
+  await expect(replies(page)).toHaveCount(1);
+  const sidebar = page.getByRole("navigation");
+  const item = sidebar.getByRole("listitem");
+  await item.hover();
+  const edge = await sidebar.evaluate((element) => element.getBoundingClientRect().right);
+  for (const part of [
+    item,
+    item.getByRole("button", { name: /^Delete/ }),
+    sidebar.getByRole("button", { name: "New chat" }),
+  ]) {
+    const box = await part.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 9999)).toBeLessThanOrEqual(edge);
+  }
+});
