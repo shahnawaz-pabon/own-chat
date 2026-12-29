@@ -4,7 +4,7 @@ A chat app for any OpenAI-compatible API: OpenRouter, Ollama, LM Studio, DeepSee
 Bring your own key or server. There is no account and no tracking, and your chats stay in your
 browser.
 
-**[Open the app](https://shahnawaz-pabon.github.io/own-chat/)**
+**[Open the app](https://shahnawaz-pabon.github.io/own-chat/)** · **[Support the project ☕](#support-the-project)**
 
 ![A chat with a formula, a table and highlighted code](docs/images/chat-light.png)
 
@@ -115,6 +115,20 @@ from (this is called CORS):
 [`worker/`](worker/README.md) contains a Cloudflare Worker that lets visitors try free OpenRouter
 models without a key. It is off by default. Its guide covers deployment, limits and what it cannot
 protect against.
+
+## Support the project
+
+Own Chat is free and open source, with no ads, no account and no tracking. I build and maintain it in
+my own time. If it is useful to you, a coffee helps me keep fixing bugs, supporting new providers and
+adding features.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/shahnawazhossan)
+
+Not able to give money? These help just as much:
+
+- [Star the repository](https://github.com/shahnawaz-pabon/own-chat) so that others can find it
+- [Report a bug or suggest a feature](https://github.com/shahnawaz-pabon/own-chat/issues/new/choose)
+- Tell a friend who runs their own models
 
 ## Development
 

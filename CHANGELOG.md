@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Ways to support the project, in Settings, the README and `npm fund`
+
 ## [0.1.1] - 2026-12-29
 
 ### Changed

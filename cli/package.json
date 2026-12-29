@@ -18,6 +18,7 @@
     "url": "git+https://github.com/shahnawaz-pabon/own-chat.git",
     "directory": "cli"
   },
+  "funding": "https://www.buymeacoffee.com/shahnawazhossan",
   "license": "MIT",
   "type": "module",
   "bin": {
