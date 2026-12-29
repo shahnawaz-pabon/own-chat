@@ -46,20 +46,23 @@ export function Dialog({ title, onClose, children, placement = "center" }: Dialo
       }}
       className={
         placement === "side"
-          ? "m-0 h-dvh max-h-none w-[min(20rem,88vw)] max-w-none bg-rack text-ink"
-          : "m-auto max-h-[min(46rem,calc(100dvh-2rem))] w-[min(36rem,calc(100vw-2rem))] rounded-lg border border-line-strong bg-panel text-ink"
+          ? "m-0 h-dvh max-h-none w-[min(20rem,88vw)] max-w-none animate-drawer rounded-r-3xl bg-canvas text-ink"
+          : // A sheet at the bottom edge on phones, within reach of a thumb.
+            "mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none animate-sheet rounded-t-3xl bg-panel text-ink shadow-lift sm:m-auto sm:max-h-[min(46rem,calc(100dvh-2rem))] sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-3xl"
       }
     >
       <div className="flex h-full max-h-[inherit] flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
-          <h2 id={titleId} className="text-xl label">
+        <header className="flex items-center justify-between gap-4 py-3.5 pr-3.5 pl-6">
+          <h2 id={titleId} className="text-xl font-bold">
             {title}
           </h2>
           <IconButton label="Close" onClick={onClose}>
             <X aria-hidden />
           </IconButton>
         </header>
-        <div className={`min-h-0 flex-1 overflow-y-auto ${placement === "side" ? "" : "p-5"}`}>
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto ${placement === "side" ? "" : "px-6 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]"}`}
+        >
           {children}
         </div>
       </div>

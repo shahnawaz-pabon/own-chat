@@ -27,7 +27,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
     <button
       type="button"
       onClick={() => void copy()}
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm label hover:bg-ink/10"
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-sm label text-muted transition-colors hover:bg-accent-soft hover:text-ink"
     >
       <Icon aria-hidden className="size-4" />
       <span aria-live="polite">

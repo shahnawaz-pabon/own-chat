@@ -8,7 +8,13 @@ import { createStaticServer } from "../cli/server.mjs";
 
 const RUNS = 3;
 const MINIMUM = { performance: 90, accessibility: 95, "best-practices": 95 };
-const METRICS = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time"];
+const METRICS = [
+  "first-contentful-paint",
+  "largest-contentful-paint",
+  "speed-index",
+  "total-blocking-time",
+  "cumulative-layout-shift",
+];
 
 const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 
@@ -35,7 +41,9 @@ try {
   }
   for (const id of METRICS) {
     const value = median(reports.map((r) => r.audits[id]?.numericValue ?? 0));
-    console.warn(`      ${id}: ${Math.round(value)} ms`);
+    console.warn(
+      `      ${id}: ${id.endsWith("shift") ? value.toFixed(3) : `${Math.round(value)} ms`}`,
+    );
   }
   for (const { id, title, score, scoreDisplayMode } of Object.values(reports[0].audits)) {
     if (score === 0 && scoreDisplayMode === "binary") console.warn(`      ${id}: ${title}`);

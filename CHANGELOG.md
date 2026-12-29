@@ -15,7 +15,7 @@ All notable changes to this project are listed here. The format follows
 - Chat history in the browser, with search, rename, delete, export and import
 - Model picker, system prompt, temperature and max tokens for each chat
 - Text attachments, and images for models that accept them
-- Light and dark themes, a mobile layout and keyboard shortcuts
+- Light and dark themes, a mobile layout, keyboard shortcuts, and animations that can be turned off
 - API keys that are forgotten with the tab unless “Remember me” is on, and a button that deletes all
   data
 - Three ways to run it: GitHub Pages, `npx own-chat` and a Docker image

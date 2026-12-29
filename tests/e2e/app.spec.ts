@@ -5,7 +5,7 @@ test("the app loads without errors", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("./");
   await expect(page).toHaveTitle(/Own Chat/);
-  await expect(page.getByRole("heading", { name: /Plug in a model/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Connect a model/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

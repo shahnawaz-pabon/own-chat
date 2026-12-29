@@ -19,16 +19,16 @@ export function RememberKey({ checked, onChange }: RememberKeyProps) {
       <input
         id={id}
         type="checkbox"
-        className="mt-1 size-4 shrink-0 accent-signal"
+        className="mt-0.5 size-4 shrink-0 accent-accent"
         checked={checked}
         aria-describedby={`${id}-hint`}
         onChange={(event) => onChange(event.target.checked)}
       />
       <div>
-        <label htmlFor={id} className="text-[0.95rem] label">
+        <label htmlFor={id} className="block text-[0.95rem] label">
           Remember me
         </label>
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-sm leading-snug text-muted">
           {checked
             ? "Your key is saved unencrypted in this browser until you delete it. Avoid this on a shared computer."
             : "Your key is forgotten when you close this tab."}

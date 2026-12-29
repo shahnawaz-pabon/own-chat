@@ -13,9 +13,9 @@ test("connects to a custom server and remembers it", async ({ page }) => {
   await expect(page.getByText("Connected. 2 models available.")).toBeVisible();
   await expect(page.getByLabel("Model", { exact: true })).toHaveValue("mock/text");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /Plug in a model/ })).toBeHidden();
+  await expect(page.getByRole("heading", { name: /Connect a model/ })).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Plug in a model/ })).toBeHidden();
+  await expect(page.getByRole("heading", { name: /Connect a model/ })).toBeHidden();
 });
 
 test("explains a rejected key and keeps it out of permanent storage", async ({ page }) => {

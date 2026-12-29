@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  primary: "bg-signal text-signal-ink enabled:hover:brightness-110",
-  secondary: "border border-line-strong bg-surface text-ink enabled:hover:border-ink",
-  quiet: "text-ink enabled:hover:bg-ink/10",
-  danger: "border border-danger text-danger enabled:hover:bg-danger/10",
+  primary: "bg-brand text-white shadow-lift enabled:hover:brightness-110",
+  secondary:
+    "border border-line bg-panel text-ink enabled:hover:border-accent enabled:hover:bg-accent-soft",
+  quiet: "text-ink enabled:hover:bg-accent-soft",
+  danger: "border border-danger/60 text-danger enabled:hover:bg-danger/10",
 };
 
 type ButtonProps = ComponentProps<"button"> & { variant?: keyof typeof VARIANTS };
@@ -19,7 +20,7 @@ export function Button({
     <button
       // oxlint-disable-next-line react/button-has-type -- the default above is always a valid type
       type={type}
-      className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-[0.95rem] label transition-[background-color,border-color,filter] duration-150 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-[0.95rem] label transition-[background-color,border-color,filter,scale] duration-150 enabled:active:scale-97 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -35,7 +36,7 @@ export function IconButton({ label, type = "button", className = "", ...props }:
       type={type}
       aria-label={label}
       title={label}
-      className={`inline-grid size-9 shrink-0 place-items-center rounded-md text-ink transition-colors duration-150 enabled:hover:bg-ink/10 disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-[1.15rem] ${className}`}
+      className={`inline-grid size-10 shrink-0 place-items-center rounded-xl text-ink transition-[background-color,scale] duration-150 enabled:hover:bg-accent-soft enabled:active:scale-92 disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-[1.15rem] ${className}`}
       {...props}
     />
   );

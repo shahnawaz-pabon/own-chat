@@ -30,8 +30,8 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
   }, [code, language, loaded]);
 
   return (
-    <figure className="overflow-hidden rounded-md border border-line bg-surface">
-      <figcaption className="flex items-center justify-between border-b border-line py-0.5 pr-1 pl-4">
+    <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <figcaption className="flex items-center justify-between border-b border-line py-1 pr-1.5 pl-4">
         <span className="text-sm label text-muted">{label || "text"}</span>
         <CopyButton text={code} label="Copy code" />
       </figcaption>
@@ -39,7 +39,7 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
         tabIndex={0}
         aria-label={`${label || "Text"} code`}
-        className="overflow-x-auto px-4 py-3 font-mono text-[0.84rem] leading-relaxed [tab-size:2]"
+        className="overflow-x-auto px-4 py-3 font-mono text-[0.94rem] leading-relaxed [tab-size:2]"
       >
         <code>
           {lines

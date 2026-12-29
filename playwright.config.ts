@@ -11,7 +11,12 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: `${origin}${basePath}/`, trace: "retain-on-failure" },
+  use: {
+    // Animations have their own tests. Everywhere else they only slow things down.
+    contextOptions: { reducedMotion: "reduce" },
+    baseURL: `${origin}${basePath}/`,
+    trace: "retain-on-failure",
+  },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

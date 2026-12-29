@@ -17,8 +17,8 @@ export const viewport: Viewport = {
   // Keeps the message box above the on-screen keyboard.
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#d5d1c9" },
-    { media: "(prefers-color-scheme: dark)", color: "#131210" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#16121e" },
   ],
 };
 

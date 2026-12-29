@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Jack } from "@/components/ui/Jack";
+import { ModelBadge } from "@/components/ui/ModelBadge";
 import { OFFERED_PRESETS, type PresetId } from "@/lib/providers/presets";
 import { useConnections } from "@/state/connections";
 import { ConnectionForm } from "./ConnectionForm";
@@ -28,7 +28,7 @@ export function ConnectionList() {
     <div className="space-y-3">
       <ul className="space-y-2">
         {connections.map((connection) => (
-          <li key={connection.id} className="rounded-md border border-line-strong bg-surface p-3">
+          <li key={connection.id} className="rounded-2xl border border-line bg-surface p-3">
             {editing === connection.id ? (
               <ConnectionForm
                 preset={connection.preset}
@@ -38,7 +38,7 @@ export function ConnectionList() {
               />
             ) : (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <Jack color={connection.id === activeId ? "var(--cable-1)" : undefined} />
+                <ModelBadge model={connection.model} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate label">
                     {connection.name}

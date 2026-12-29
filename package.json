@@ -26,10 +26,11 @@
     "release:check": "node scripts/check-release.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.1",
-    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource/ubuntu": "^6.0.0",
+    "@fontsource/ubuntu-mono": "^6.0.0",
     "idb": "^8.0.4",
     "katex": "^0.19.4",
+    "lottie-web": "^5.13.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "react": "^19.3.1",

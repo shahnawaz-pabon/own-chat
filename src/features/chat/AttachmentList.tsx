@@ -12,14 +12,14 @@ export function AttachmentList({ attachments, onRemove }: AttachmentListProps) {
       {attachments.map((attachment) => (
         <li
           key={attachment.id}
-          className="flex max-w-full items-center gap-2 rounded-md border border-line bg-panel p-1.5"
+          className="flex max-w-full items-center gap-2 rounded-xl border border-line bg-panel p-1.5 text-ink"
         >
           {attachment.kind === "image" ? (
             // oxlint-disable-next-line nextjs/no-img-element -- a local data URL cannot be optimized
             <img
               src={attachment.url}
               alt={attachment.name}
-              className="max-h-20 max-w-32 rounded-sm object-contain"
+              className="max-h-20 max-w-32 rounded-lg object-contain"
             />
           ) : (
             <>
@@ -32,7 +32,7 @@ export function AttachmentList({ attachments, onRemove }: AttachmentListProps) {
               type="button"
               aria-label={`Remove ${attachment.name}`}
               onClick={() => onRemove(attachment.id)}
-              className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-ink/10"
+              className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-accent-soft"
             >
               <X aria-hidden className="size-4" />
             </button>

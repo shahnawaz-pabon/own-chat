@@ -1,12 +1,12 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass, TextInput } from "@/components/ui/Field";
-import { cableColor, Jack } from "@/components/ui/Jack";
 import type { Chat } from "@/lib/chat";
+import { groupByDate } from "@/lib/chat-groups";
 import { searchChats } from "@/lib/search";
 import { useChats } from "@/state/chats";
 
@@ -83,19 +83,25 @@ export function ChatList({ onOpen }: { onOpen?: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="space-y-2 p-3">
-        <Button className="w-full" onClick={() => show(null)}>
+      <div className="space-y-3 p-3">
+        <Button variant="primary" className="w-full" onClick={() => show(null)}>
           <Plus aria-hidden className="size-4" />
           New chat
         </Button>
-        <input
-          type="search"
-          aria-label="Search chats"
-          placeholder="Search chats"
-          className={inputClass}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+        <div className="relative">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
+          />
+          <input
+            type="search"
+            aria-label="Search chats"
+            placeholder="Search chats"
+            className={`${inputClass} bg-panel! pl-10!`}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
       </div>
 
       {saveFailed && (
@@ -110,43 +116,54 @@ export function ChatList({ onOpen }: { onOpen?: () => void }) {
         {query && found.length > 0 && `${found.length} found`}
       </output>
 
-      <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-        {found.map((chat) => (
-          <li
-            key={chat.id}
-            className={`group relative flex items-center rounded-md ${chat.id === currentId ? "bg-panel" : "hover:bg-ink/5"}`}
-          >
-            <button
-              type="button"
-              aria-current={chat.id === currentId ? "page" : undefined}
-              onClick={() => show(chat.id)}
-              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 py-2 pl-2 text-left"
-            >
-              <Jack
-                color={cableColor(chat.model)}
-                className={`size-4! ${streaming.has(chat.id) ? "animate-pulse" : ""}`}
-              />
-              <span className="truncate text-[0.94rem]">{chat.title}</span>
-            </button>
-            <span className="flex shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
-              <IconButton
-                label={`Rename ${chat.title}`}
-                className="size-8! [&_svg]:size-4!"
-                onClick={() => setTask({ type: "rename", chat })}
-              >
-                <Pencil aria-hidden />
-              </IconButton>
-              <IconButton
-                label={`Delete ${chat.title}`}
-                className="size-8! [&_svg]:size-4!"
-                onClick={() => setTask({ type: "delete", chat })}
-              >
-                <Trash2 aria-hidden />
-              </IconButton>
-            </span>
-          </li>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+        {groupByDate(found).map(({ label, chats: group }) => (
+          <div key={label}>
+            <p aria-hidden className="px-3 pb-1 text-xs label text-muted">
+              {label}
+            </p>
+            <ul aria-label={label} className="space-y-0.5">
+              {group.map((chat) => (
+                <li
+                  key={chat.id}
+                  className={`group relative flex items-center rounded-xl transition-colors ${chat.id === currentId ? "bg-panel shadow-lift" : "hover:bg-panel/60"}`}
+                >
+                  <button
+                    type="button"
+                    aria-current={chat.id === currentId ? "page" : undefined}
+                    onClick={() => show(chat.id)}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left group-focus-within:pr-18 group-hover:pr-18 pointer-coarse:pr-18"
+                  >
+                    {streaming.has(chat.id) && (
+                      <span
+                        aria-hidden
+                        className="size-2 shrink-0 animate-pulse rounded-full bg-brand"
+                      />
+                    )}
+                    <span className="truncate text-[0.94rem]">{chat.title}</span>
+                  </button>
+                  <span className="absolute inset-y-0 right-1 flex items-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+                    <IconButton
+                      label={`Rename ${chat.title}`}
+                      className="size-8! [&_svg]:size-4!"
+                      onClick={() => setTask({ type: "rename", chat })}
+                    >
+                      <Pencil aria-hidden />
+                    </IconButton>
+                    <IconButton
+                      label={`Delete ${chat.title}`}
+                      className="size-8! [&_svg]:size-4!"
+                      onClick={() => setTask({ type: "delete", chat })}
+                    >
+                      <Trash2 aria-hidden />
+                    </IconButton>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
 
       {task?.type === "rename" && <RenameDialog chat={task.chat} onClose={() => setTask(null)} />}
       {task?.type === "delete" && <DeleteDialog chat={task.chat} onClose={() => setTask(null)} />}
