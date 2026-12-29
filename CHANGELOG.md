@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Added
 
 - Chat with any OpenAI-compatible API, with setup for OpenRouter, Ollama, LM Studio and custom
