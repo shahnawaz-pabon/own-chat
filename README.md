@@ -64,6 +64,17 @@ docker compose exec ollama ollama pull llama3.2
 To serve the app from a sub-path, build the image yourself with
 `docker build --build-arg BASE_PATH=/chat -t own-chat .`
 
+### As one file
+
+[Download the app as one file](https://github.com/shahnawaz-pabon/own-chat/releases/latest/download/own-chat.html)
+and open it in your browser. There is nothing to install, and the app itself works offline. You only
+need a connection for models that run elsewhere.
+
+- **Ollama** does not accept pages opened from a file, so use npx or Docker for it. LM Studio works
+  with **CORS** turned on.
+- Some browsers let other HTML files on your computer read what this one stores. Leave **Remember
+  me** off if you open files that you do not trust.
+
 ## Set up a provider
 
 Choose a provider when the app first starts, or later under **Settings → Connections**. **Test

@@ -25,7 +25,8 @@ A commit hook formats and lints the files you changed. CI runs all of these:
 | `npm run format:check`                                             | Prettier                                           |
 | `npm test`                                                         | Unit tests, including the demo Worker              |
 | `npm run build`                                                    | The static export and its Content Security Policy  |
-| `npm run test:e2e -- --project=chromium`                           | End-to-end tests with a mocked API (build first)   |
+| `npm run build:single`                                             | The app as one HTML file                           |
+| `npm run test:e2e -- --project=chromium`                           | End-to-end tests with a mocked API (build both)    |
 | `npm run lighthouse`                                               | Performance and accessibility scores (build first) |
 | `npm run test:package`                                             | The npm package, installed and run (build first)   |
 | `docker build -t own-chat:test . && tests/docker.sh own-chat:test` | The Docker image                                   |
