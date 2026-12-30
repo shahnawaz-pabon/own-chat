@@ -162,11 +162,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and conventions, and
 
 ## Releases
 
-For maintainers. The site and the Docker image are published automatically, and the npm package by
-hand.
+See the [changelog](CHANGELOG.md) for what is new in each version.
+
+The rest is for maintainers. The site, the Docker image and the single file are published
+automatically, and the npm package by hand.
 
 1. On a branch, run `npm run release:prepare 1.2.3`, then open and merge a pull request.
-2. Create the GitHub release. This deploys the public site and publishes the Docker image:
+2. Create the GitHub release. This deploys the public site, publishes the Docker image and attaches
+   the single file:
 
    ```bash
    gh release create v1.2.3 --target main --title v1.2.3 --generate-notes
@@ -192,6 +195,14 @@ hand.
 
 A version on npm cannot be replaced, so fix mistakes with a new version. If npm shows a new version as
 staged, approve it under **Staged Packages** on npmjs.com.
+
+### GitHub topics
+
+Topics help people find the repository. Set them once, under **About** on the repository page or with:
+
+```bash
+gh repo edit shahnawaz-pabon/own-chat --add-topic ollama,openrouter,llm,chat-ui,self-hosted,openai-compatible,privacy
+```
 
 ## License
 
