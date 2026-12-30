@@ -33,6 +33,9 @@ A commit hook formats and lints the files you changed. CI runs all of these:
 
 No test needs an API key.
 
+If a change alters what the demo in the README shows, build the app and run `npm run demo:record`. It
+needs `ffmpeg`, and plays a scripted reply, so no model has to run.
+
 ## Pull requests
 
 - Create one branch per issue, such as `feat/12-streaming` or `fix/18-mobile-menu`.

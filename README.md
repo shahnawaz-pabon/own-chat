@@ -1,10 +1,14 @@
 # Own Chat
 
-A chat app for any OpenAI-compatible API: OpenRouter, Ollama, LM Studio, DeepSeek, vLLM and others.
-Bring your own key or server. There is no account and no tracking, and your chats stay in your
-browser.
+**A simple chat app for any OpenAI-compatible model, local or hosted, with no account, no tracking and
+no server that stores your chats.**
+
+It works with OpenRouter, Ollama, LM Studio, DeepSeek, vLLM and others. Bring your own key or server.
+Your chats stay in your browser.
 
 **[Open the app](https://shahnawaz-pabon.github.io/own-chat/)** · **[Support the project ☕](#support-the-project)**
+
+![Own Chat finds Ollama, connects with one click and streams a reply with code](docs/images/demo.gif)
 
 ![A chat with a formula, a table and highlighted code](docs/images/chat-light.png)
 
@@ -14,6 +18,8 @@ browser.
 |                Dark theme                |                  First start                  |
 | :--------------------------------------: | :-------------------------------------------: |
 | ![Dark theme](docs/images/chat-dark.png) | ![Choosing a provider](docs/images/setup.png) |
+
+![The chat list is hidden](docs/images/sidebar-hidden.png)
 
 <img src="docs/images/mobile.png" alt="Own Chat on a phone" width="300">
 
