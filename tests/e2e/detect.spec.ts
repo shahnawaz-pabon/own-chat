@@ -68,13 +68,28 @@ test("does not look for servers once a connection exists", async ({ page }) => {
 });
 
 test("the public site looks for servers only when asked", async ({ page, baseURL }) => {
-  const requests = localRequests(page);
+  // WebKit can block these requests before they reach the network, so the calls are counted.
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.startsWith("http://localhost:")) performance.mark("local-check", { detail: url });
+      return original(input, init);
+    };
+  });
+  const checked = () =>
+    page.evaluate(() =>
+      performance.getEntriesByName("local-check").map((mark) => {
+        return String((mark as PerformanceMark).detail);
+      }),
+    );
   await openPublicSite(page, baseURL);
   const button = page.getByRole("button", { name: "Find local servers" });
   await expect(button).toBeVisible();
   await page.waitForTimeout(500);
-  expect(requests).toEqual([]);
+  expect(await checked()).toEqual([]);
   await button.click();
   await expect(page.getByText(/^No server answered/)).toBeVisible();
-  expect(requests.length).toBeGreaterThanOrEqual(3);
+  const ports = new Set((await checked()).map((url) => new URL(url).port));
+  expect([...ports].toSorted()).toEqual(["11434", "1234", "8000"]);
 });

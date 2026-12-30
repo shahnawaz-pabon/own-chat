@@ -120,7 +120,7 @@ export function LocalServers({ onDone }: { onDone: () => void }) {
           <output className={found && !searching ? "text-sm text-muted" : "sr-only"}>
             {found &&
               !searching &&
-              "No server answered. Start Ollama, LM Studio or vLLM, and allow local network access if your browser asks."}
+              "No server answered. Start Ollama, LM Studio or vLLM, and allow local network access if your browser asks. Some browsers, such as Safari, can block this completely. If so, run “npx own-chat” on this computer instead."}
           </output>
         </div>
       )}
