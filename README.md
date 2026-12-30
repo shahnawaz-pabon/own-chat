@@ -23,7 +23,8 @@ browser.
 
 - Streaming replies that you can stop or regenerate, and messages that you can edit and resend
 - Markdown, tables, LaTeX, highlighted code with copy buttons, and a separate view for reasoning
-- Chat history with search, rename, delete, export and import
+- Chat history with search, rename, delete, export and import, in a sidebar that you can hide
+- One-click setup for Ollama, LM Studio and vLLM when they run on your computer
 - Model picker, system prompt, temperature and max tokens for each chat
 - Text attachments, and images for models that accept them
 - Light and dark themes, a mobile layout and keyboard shortcuts (Alt+Shift+H lists them)

@@ -50,6 +50,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page);
     });
 
+    test("a hidden and an open chat list have no violations", async ({ page }) => {
+      await openConnected(page);
+      await page.getByRole("button", { name: "Hide chats" }).click();
+      await check(page);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await check(page);
+      await page.getByRole("button", { name: "Show chats" }).click();
+      await expect(page.getByRole("dialog", { name: "Chats" })).toBeVisible();
+      await check(page);
+    });
+
     test("dialogs have no violations", async ({ page }) => {
       await openConnected(page);
       for (const name of ["Settings", "Chat controls", /Change model/]) {

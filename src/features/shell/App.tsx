@@ -1,8 +1,15 @@
 "use client";
 
-import { ChevronDown, Menu, Settings2, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+  SlidersHorizontal,
+} from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ModelBadge } from "@/components/ui/ModelBadge";
@@ -15,6 +22,7 @@ import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { useChats, useCurrentChat } from "@/state/chats";
 import { useActiveConnection, useConnections } from "@/state/connections";
 import { startPersistence } from "@/state/persistence";
+import { hasSidebar, setSidebarHidden, useSidebarHidden } from "./sidebar";
 
 // Loaded after the first screen is visible, so that it appears sooner.
 const loadChat = () => import("@/features/chat/ChatView");
@@ -45,19 +53,36 @@ export function App() {
   /** The setup form just disappeared, so the keyboard focus needs a new place. */
   const [justConnected, setJustConnected] = useState(false);
   const close = () => setPanel(null);
+  const sidebarHidden = useSidebarHidden();
+  const sidebar = useRef<HTMLElement>(null);
+  const showButton = useRef<HTMLButtonElement>(null);
+  const hideButton = useRef<HTMLButtonElement>(null);
   const load = useConnections((state) => state.load);
   const connection = useActiveConnection();
   const open = useChats((state) => state.open);
   const model = useCurrentChat()?.model ?? connection?.model ?? "";
 
+  const toggleSidebar = () => {
+    if (!hasSidebar()) return setPanel("chats");
+    const { activeElement } = document;
+    // The focused button disappears, so the one that undoes this takes over.
+    const next = sidebar.current?.contains(activeElement)
+      ? showButton
+      : activeElement === showButton.current
+        ? hideButton
+        : null;
+    setSidebarHidden(!sidebarHidden);
+    next?.current?.focus();
+  };
+
   useShortcuts((id) => {
     if (id === "settings") setPanel("settings");
     else if (id === "help") setPanel("shortcuts");
+    else if (id === "sidebar") toggleSidebar();
     else if (id === "chats") {
-      const search = document.querySelector<HTMLElement>("nav input[type=search]");
-      // The list beside the chat is hidden on small screens, where it opens as a dialog.
-      if (search?.checkVisibility()) search.focus();
-      else setPanel("chats");
+      if (!hasSidebar()) return setPanel("chats");
+      if (sidebarHidden) setSidebarHidden(false);
+      sidebar.current?.querySelector<HTMLElement>("input[type=search]")?.focus();
     } else if (!connection) return;
     else if (id === "models" || id === "controls") setPanel(id);
     else {
@@ -72,26 +97,54 @@ export function App() {
   useEffect(preload, []);
 
   return (
-    <div className="grid h-dvh grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="grid h-dvh grid-cols-1 transition-[grid-template-columns] duration-200 md:grid-cols-[18rem_minmax(0,1fr)] md:sidebar-hidden:grid-cols-[0rem_minmax(0,1fr)]">
+      {/* While it closes, it stays visible until the end. While it opens, it is visible at once. */}
       <nav
+        ref={sidebar}
+        id="sidebar"
         aria-label="Chats"
-        className="hidden min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid"
+        className="hidden min-h-0 min-w-0 overflow-hidden transition-[display] transition-discrete duration-200 md:block sidebar-hidden:hidden"
       >
-        <p className="flex h-17 items-center px-5 pt-2">
-          <Wordmark />
-        </p>
-        <ChatList />
+        <div className="grid h-full w-72 grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
+          <div className="flex h-17 items-center justify-between pt-2 pr-3 pl-5">
+            <p className="flex">
+              <Wordmark />
+            </p>
+            <IconButton
+              ref={hideButton}
+              label="Hide chats"
+              aria-expanded
+              aria-controls="sidebar"
+              onClick={toggleSidebar}
+            >
+              <PanelLeftClose aria-hidden />
+            </IconButton>
+          </div>
+          <ChatList />
+        </div>
       </nav>
 
-      <div className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-panel glow md:my-2.5 md:mr-2.5 md:rounded-3xl md:shadow-lift">
+      <div className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-panel glow transition-[margin] duration-200 md:col-start-2 md:my-2.5 md:mr-2.5 md:rounded-3xl md:shadow-lift md:sidebar-hidden:ml-2.5">
         <header className="flex h-15 items-center gap-1 px-2 sm:px-3">
           <h1 className="sr-only">Own Chat</h1>
           <IconButton
-            label="Open chat list"
+            label="Show chats"
+            aria-expanded={panel === "chats"}
+            aria-controls="chats-dialog"
             className="md:hidden"
             onClick={() => setPanel("chats")}
           >
             <Menu aria-hidden />
+          </IconButton>
+          <IconButton
+            ref={showButton}
+            label="Show chats"
+            aria-expanded={false}
+            aria-controls="sidebar"
+            className="hidden! md:sidebar-hidden:inline-grid!"
+            onClick={toggleSidebar}
+          >
+            <PanelLeftOpen aria-hidden />
           </IconButton>
           {!connection && <Wordmark className="ml-1 md:hidden" />}
           {connection && (
@@ -125,7 +178,7 @@ export function App() {
       </div>
 
       {panel === "chats" && (
-        <Dialog title="Chats" placement="side" onClose={close}>
+        <Dialog id="chats-dialog" title="Chats" placement="side" onClose={close}>
           <ChatList onOpen={close} />
         </Dialog>
       )}

@@ -115,6 +115,9 @@
 /* Screens with room to spare from top to bottom. */
 @custom-variant tall (@media (min-height: 52rem));
 
+/* The chat list beside the chat is hidden. See features/shell/sidebar.ts. */
+@custom-variant sidebar-hidden ([data-sidebar="hidden"] &);
+
 @layer base {
   html,
   body {

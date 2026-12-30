@@ -4,10 +4,10 @@ export const THEME_KEY = "own-chat:theme";
 export const MOTION_KEY = "own-chat:motion";
 
 /**
- * Runs before the first paint. It applies the saved theme and motion choice, and marks returning users so the setup
+ * Runs before the first paint. It applies the saved theme, motion and sidebar choices, and marks returning users so the setup
  * screen, which is part of the page's HTML, never flashes for them.
  */
-export const startScript = `try{var d=document.documentElement.dataset,t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.theme=t;if(localStorage.getItem("${MOTION_KEY}")==="off")d.motion="off";if(localStorage.getItem("own-chat:connections"))d.returning=""}catch{}`;
+export const startScript = `try{var d=document.documentElement.dataset,t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.theme=t;if(localStorage.getItem("${MOTION_KEY}")==="off")d.motion="off";if(localStorage.getItem("own-chat:sidebar")==="hidden")d.sidebar="hidden";if(localStorage.getItem("own-chat:connections"))d.returning=""}catch{}`;
 
 const listeners = new Set<() => void>();
 
