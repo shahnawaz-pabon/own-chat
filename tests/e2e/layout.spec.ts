@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { composer, openConnected, replies, send, SERVER } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { composer, openConnected, replies, send, SERVER, test } from "./helpers";
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

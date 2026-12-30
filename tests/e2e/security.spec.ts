@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openConnected, replies, send } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { openConnected, replies, send, test } from "./helpers";
 
 /** Collects everything the policy blocks. It must start before the page loads. */
 async function watchViolations(page: Page) {

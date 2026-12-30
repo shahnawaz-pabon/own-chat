@@ -64,7 +64,15 @@ export function scopeOf(url: string): NetworkScope {
 }
 
 const originFix = (preset: PresetId, origin: string): Pick<Failure, "help" | "fix"> => {
+  // Browsers call every page that is opened from disk "null".
+  const fromDisk = origin === "null" || origin === "file://";
   if (preset === "ollama") {
+    if (fromDisk) {
+      return {
+        help: "Ollama does not accept pages opened from a file. Run Own Chat on your own computer with this command instead:",
+        fix: "npx own-chat",
+      };
+    }
     return {
       help: "Quit Ollama, then start it with this site allowed. On Mac and Windows, set OLLAMA_ORIGINS as an environment variable and reopen the app.",
       fix: `OLLAMA_ORIGINS=${origin} ollama serve`,
@@ -77,7 +85,7 @@ const originFix = (preset: PresetId, origin: string): Pick<Failure, "help" | "fi
   }
   return {
     help: "Allow this site's address in the server's CORS settings. For vLLM, add this option when you start it:",
-    fix: `--allowed-origins '["${origin}"]'`,
+    fix: `--allowed-origins '["${fromDisk ? "null" : origin}"]'`,
   };
 };
 

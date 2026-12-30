@@ -8,6 +8,8 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- The setup screen finds Ollama, LM Studio and vLLM on your computer and connects with one click. The
+  public site only looks for them when you ask it to
 - Ways to support the project, in Settings, the README and `npm fund`
 
 ## [0.1.1] - 2026-12-29

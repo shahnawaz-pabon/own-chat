@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openConnected, replies, send } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { openConnected, replies, send, test } from "./helpers";
 
 const animation = (page: Page) =>
   page.locator("main span[aria-hidden] svg[preserveAspectRatio] g[clip-path]");

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openConnected, replies, send } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { openConnected, replies, send, test } from "./helpers";
 
 const list = (page: Page) => page.getByRole("navigation", { name: "Chats" });
 
