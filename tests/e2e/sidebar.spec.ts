@@ -103,3 +103,11 @@ test.describe("with motion", () => {
     expect(await duration()).toBeLessThanOrEqual(0.001);
   });
 });
+
+test("the list makes room at once when the window becomes narrow", async ({ page }) => {
+  await openConnected(page);
+  await send(page, "/slow");
+  await expect(replies(page)).toContainText("tick");
+  await page.setViewportSize({ width: 380, height: 420 });
+  await expect(page.locator("#sidebar")).toBeHidden({ timeout: 1000 });
+});
