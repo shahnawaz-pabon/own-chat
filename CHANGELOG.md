@@ -15,6 +15,8 @@ All notable changes to this project are listed here. The format follows
 - An error that a server sends with status 200 instead of a stream is now explained, not shown as an
   empty reply
 - A reply stopped by the provider's content filter now says so
+- The view no longer stops following a reply when its first words arrive
+- The chat list no longer covers part of the chat for a moment when the window becomes narrow
 
 ## [0.2.0] - 2026-12-31
 
