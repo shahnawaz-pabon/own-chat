@@ -98,12 +98,13 @@ export function App() {
 
   return (
     <div className="grid h-dvh grid-cols-1 transition-[grid-template-columns] duration-200 md:grid-cols-[18rem_minmax(0,1fr)] md:sidebar-hidden:grid-cols-[0rem_minmax(0,1fr)]">
-      {/* While it closes, it stays visible until the end. While it opens, it is visible at once. */}
+      {/* While it closes, it stays visible until the end. While it opens, it is visible at once.
+          In a window that becomes narrow it goes at once, or it would push the chat down. */}
       <nav
         ref={sidebar}
         id="sidebar"
         aria-label="Chats"
-        className="hidden min-h-0 min-w-0 overflow-hidden transition-[display] transition-discrete duration-200 md:block sidebar-hidden:hidden"
+        className="hidden min-h-0 min-w-0 overflow-hidden md:block md:transition-[display] md:transition-discrete md:duration-200 sidebar-hidden:hidden"
       >
         <div className="grid h-full w-72 grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex h-17 items-center justify-between pt-2 pr-3 pl-5">
