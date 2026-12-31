@@ -16,6 +16,12 @@ function scrollToEnd(element: HTMLElement) {
   return element.scrollTop;
 }
 
+/** Text that gets shorter also moves the view up, but leaves it at the end. */
+function hasScrolledUp(element: HTMLElement, lastTop: number) {
+  const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+  return element.scrollTop < lastTop - 1 && distance >= 2;
+}
+
 export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [following, setFollowing] = useState(true);
@@ -62,7 +68,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
       followedCount.current = count;
       follow.current = true;
     }
-    const scrolledUp = element.scrollTop < lastTop.current - 1;
+    const scrolledUp = hasScrolledUp(element, lastTop.current);
     if (follow.current && (sent || !scrolledUp)) lastTop.current = scrollToEnd(element);
   });
 
@@ -73,7 +79,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
     if (!element || !content) return;
     const observer = new ResizeObserver(() => {
       // The reader may have just scrolled up, before the browser has reported it.
-      const scrolledUp = element.scrollTop < lastTop.current - 1;
+      const scrolledUp = hasScrolledUp(element, lastTop.current);
       if (follow.current && !scrolledUp) lastTop.current = scrollToEnd(element);
     });
     observer.observe(content);

@@ -1,7 +1,21 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { composer, openConnected, replies, send, test } from "./helpers";
 
 test.beforeEach(({ page }) => openConnected(page));
+
+const distanceFromEnd = (page: Page) =>
+  page
+    .getByRole("region", { name: "Conversation" })
+    .evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+
+/** Makes the chat taller than a small window, so that it can scroll before a slow reply starts. */
+async function fillSmallWindow(page: Page) {
+  await page.setViewportSize({ width: 380, height: 420 });
+  for (const count of [1, 2]) {
+    await send(page, "Hi");
+    await expect(replies(page).getByRole("button", { name: "Regenerate" })).toHaveCount(count);
+  }
+}
 
 test("streams a reply and sends the whole conversation", async ({ page }) => {
   await send(page, "First question");
@@ -52,23 +66,36 @@ test("Enter does not send while composing text", async ({ page }) => {
 });
 
 test("scrolling up while a reply arrives is respected", async ({ page }) => {
-  await page.setViewportSize({ width: 380, height: 420 });
+  await fillSmallWindow(page);
   await send(page, "/slow");
   const conversation = page.getByRole("region", { name: "Conversation" });
-  await expect
-    .poll(() => conversation.evaluate((el) => el.scrollHeight - el.clientHeight))
-    .toBeGreaterThan(80);
-  await conversation.hover();
+  await expect(replies(page).last()).toContainText("tick");
+  const height = await conversation.evaluate((el) => el.scrollHeight);
+  // Unlike hover(), this does not wait for the layout to settle, which can outlast the reply.
+  await page.mouse.move(190, 200);
   await page.mouse.wheel(0, -2000);
   await expect(page.getByRole("button", { name: "Latest" })).toBeVisible();
-  const top = await conversation.evaluate((el) => el.scrollTop);
-  const height = await conversation.evaluate((el) => el.scrollHeight);
+  // WebKit animates the wheel, so the view starts to move a little later.
+  await expect.poll(() => distanceFromEnd(page)).toBeGreaterThan(100);
   await expect
     .poll(() => conversation.evaluate((el) => el.scrollHeight))
     .toBeGreaterThan(height + 40);
-  expect(await conversation.evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(top);
+  // New text must not pull the view back to the end.
+  expect(await distanceFromEnd(page)).toBeGreaterThan(100);
   await page.getByRole("button", { name: "Latest" }).click();
   await expect(page.getByRole("button", { name: "Latest" })).toBeHidden();
+});
+
+test("the view follows a reply from its first words", async ({ page }) => {
+  await fillSmallWindow(page);
+  await send(page, "/slow");
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  const height = await conversation.evaluate((el) => el.scrollHeight);
+  await expect
+    .poll(() => conversation.evaluate((el) => el.scrollHeight))
+    .toBeGreaterThan(height + 80);
+  await expect(page.getByRole("button", { name: "Latest" })).toBeHidden();
+  await expect.poll(() => distanceFromEnd(page)).toBeLessThan(2);
 });
 
 test("explains failures and offers another try", async ({ page }) => {
