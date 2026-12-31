@@ -24,5 +24,9 @@ test("Settings links to ways to support the project", async ({ page }) => {
     "href",
     "https://www.buymeacoffee.com/shahnawazhossan",
   );
+  await expect(page.getByRole("link", { name: "Support me on Ko-fi" })).toHaveAttribute(
+    "href",
+    "https://ko-fi.com/mdshahnawazhossan",
+  );
   await expect(page.getByRole("link", { name: "Star it on GitHub" })).toBeVisible();
 });

@@ -82,6 +82,9 @@ export function SettingsDialog({ onClose, onShowShortcuts }: SettingsDialogProps
             <SupportLink href="https://www.buymeacoffee.com/shahnawazhossan">
               Buy me a coffee
             </SupportLink>
+            <SupportLink href="https://ko-fi.com/mdshahnawazhossan">
+              Support me on Ko-fi
+            </SupportLink>
             <SupportLink href="https://github.com/shahnawaz-pabon/own-chat">
               Star it on GitHub
             </SupportLink>

@@ -58,6 +58,7 @@ my own time. If it is useful to you, a coffee helps me keep fixing bugs, support
 adding features.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/shahnawazhossan)
+[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-FF6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/mdshahnawazhossan)
 
 Not able to give money? These help just as much:
 
