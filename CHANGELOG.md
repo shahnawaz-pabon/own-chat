@@ -6,6 +6,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- An error that a server sends with status 200 instead of a stream is now explained, not shown as an
+  empty reply
+- A reply stopped by the provider's content filter now says so
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

@@ -88,6 +88,7 @@ export const useChats = create<ChatStore>()((set, get) => {
       return { content: answer, reasoning: separate + reasoning || undefined };
     };
     let truncated = false;
+    let filtered = false;
     let drawnAt = 0;
     let result: Partial<Message> = { status: undefined };
 
@@ -103,6 +104,7 @@ export const useChats = create<ChatStore>()((set, get) => {
         raw += delta.text ?? "";
         separate += delta.reasoning ?? "";
         truncated ||= delta.finishReason === "length";
+        filtered ||= delta.finishReason === "content_filter";
         if (Date.now() - drawnAt >= DRAW_INTERVAL) {
           drawnAt = Date.now();
           updateMessage(chatId, message.id, written());
@@ -120,6 +122,7 @@ export const useChats = create<ChatStore>()((set, get) => {
       updateMessage(chatId, message.id, {
         ...written(),
         truncated: truncated || undefined,
+        filtered: filtered || undefined,
         ...result,
       });
       set(({ streaming }) => {

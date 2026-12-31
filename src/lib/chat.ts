@@ -18,6 +18,8 @@ export interface Message {
   failure?: Failure;
   /** The reply reached the token limit. */
   truncated?: boolean;
+  /** The provider's content filter ended the reply. */
+  filtered?: boolean;
 }
 
 /** Settings of one chat. An unset value leaves the choice to the provider. */

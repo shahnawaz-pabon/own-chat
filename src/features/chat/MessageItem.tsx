@@ -131,6 +131,11 @@ function AssistantMessage({ chatId, message, busy }: MessageItemProps) {
           replies.
         </p>
       )}
+      {message.filtered && (
+        <p className="text-sm text-muted">
+          The provider’s content filter stopped this reply. Rephrase your message or switch models.
+        </p>
+      )}
       {message.failure && <FailureNotice failure={message.failure} />}
       {!live && (
         <div className="-ml-2 flex">

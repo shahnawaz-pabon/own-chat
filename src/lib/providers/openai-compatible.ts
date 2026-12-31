@@ -89,6 +89,16 @@ function toDelta(event: unknown): ChatDelta | null {
   };
 }
 
+/** Servers can report a failure after a 200, as an event in the stream or instead of one. */
+function readDelta(event: unknown): ChatDelta | null {
+  const failure = errorMessage(event);
+  if (failure && isObject(event)) {
+    const code = isObject(event.error) ? asNumber(event.error.code) : undefined;
+    throw new ApiError(code ?? 502, failure);
+  }
+  return toDelta(event);
+}
+
 async function* readReply(body: ReadableStream<Uint8Array>, signal?: AbortSignal) {
   try {
     yield* readEvents(body);
@@ -124,7 +134,7 @@ export const openAICompatible: ProviderAdapter = {
     );
 
     if (!response.headers.get("Content-Type")?.includes("text/event-stream")) {
-      const delta = toDelta(await response.json());
+      const delta = readDelta(await response.json());
       if (delta) yield delta;
       return;
     }
@@ -133,13 +143,7 @@ export const openAICompatible: ProviderAdapter = {
     let finished = false;
     for await (const data of readReply(response.body, signal)) {
       if (data === "[DONE]") return;
-      const event = parseJson(data);
-      const failure = errorMessage(event);
-      if (failure && isObject(event)) {
-        const code = isObject(event.error) ? asNumber(event.error.code) : undefined;
-        throw new ApiError(code ?? 502, failure);
-      }
-      const delta = toDelta(event);
+      const delta = readDelta(parseJson(data));
       if (delta) {
         if (delta.finishReason) finished = true;
         yield delta;

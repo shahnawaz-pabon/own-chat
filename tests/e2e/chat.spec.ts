@@ -78,6 +78,18 @@ test("explains failures and offers another try", async ({ page }) => {
   await expect(replies(page).getByRole("button", { name: "Try again" })).toBeVisible();
 });
 
+test("explains a failure that arrives with status 200", async ({ page }) => {
+  await send(page, "/error 200");
+  await expect(replies(page)).toContainText("The server has a problem");
+  await expect(replies(page)).toContainText("Mock failure");
+});
+
+test("says when a content filter stopped the reply", async ({ page }) => {
+  await send(page, "/filter");
+  await expect(replies(page)).toContainText("Hello from the mock model.");
+  await expect(replies(page)).toContainText("content filter stopped this reply");
+});
+
 test("keeps the text when the connection drops", async ({ page }) => {
   await send(page, "/break");
   await expect(replies(page)).toContainText("The connection dropped before the reply finished");

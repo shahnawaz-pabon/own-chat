@@ -77,6 +77,14 @@ describe("openAICompatible", () => {
     await expect(Array.fromAsync(chat("hi"))).rejects.toMatchObject({ status: 429 });
   });
 
+  it("reports an error sent with status 200 instead of a stream", async () => {
+    await expect(Array.fromAsync(chat("/error 200"))).rejects.toMatchObject({
+      name: "ApiError",
+      status: 502,
+      message: "Mock failure",
+    });
+  });
+
   it("accepts a complete answer from a server that ignores streaming", async () => {
     vi.stubGlobal("fetch", async () =>
       Response.json({ choices: [{ message: { content: "ok" } }] }),
