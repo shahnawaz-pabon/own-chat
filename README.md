@@ -32,6 +32,7 @@ Your chats stay in your browser.
 - Chat history with search, rename, delete, export and import, in a sidebar that you can hide
 - One-click setup for Ollama, LM Studio and vLLM when they run on your computer
 - Model picker, system prompt, temperature and max tokens for each chat
+- Token usage for each chat, when the provider reports it. Stopped replies are usually not counted
 - Text attachments, and images for models that accept them
 - Light and dark themes, a mobile layout and keyboard shortcuts (Alt+Shift+H lists them)
 - Errors explained in plain language, with the fix where there is one

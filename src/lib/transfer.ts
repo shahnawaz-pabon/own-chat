@@ -24,6 +24,8 @@ const isObject = (value: unknown): value is Json =>
 
 const isText = (value: unknown) => typeof value === "string";
 const isTime = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+const isCount = (value: unknown) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const optional = (check: (value: unknown) => boolean) => (value: unknown) =>
   value === undefined || check(value);
 
@@ -89,7 +91,9 @@ function toChat(source: Json): Chat {
     maxTokens: optional(isTime),
     createdAt: isTime,
     updatedAt: isTime,
+    usage: optional(isObject),
   });
+  if (isObject(chat.usage)) chat.usage = pick(chat.usage, { input: isCount, output: isCount });
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every field was checked above
   return { ...chat, messages: list(source.messages).map(toMessage) } as unknown as Chat;
 }

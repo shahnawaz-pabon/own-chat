@@ -40,7 +40,11 @@ describe("openAICompatible", () => {
 
   it("sends only the options that are set", async () => {
     const body = JSON.parse(join(await Array.fromAsync(chat("/echo")), "text"));
-    expect(body.options).toEqual({ model: "mock/text", temperature: 0.2 });
+    expect(body.options).toEqual({
+      model: "mock/text",
+      stream_options: { include_usage: true },
+      temperature: 0.2,
+    });
   });
 
   it("reports the status, message and retry delay of a failure", async () => {
@@ -83,6 +87,41 @@ describe("openAICompatible", () => {
       status: 502,
       message: "Mock failure",
     });
+  });
+
+  it("reports token usage", async () => {
+    const deltas = await Array.fromAsync(chat("hi"));
+    expect(deltas.at(-1)).toEqual({ usage: { input: 1000, output: 50 } });
+  });
+
+  it.each([400, 422])("stops asking for usage when a server refuses it with %i", async (status) => {
+    const asked: boolean[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      const usage = "stream_options" in JSON.parse(init.body);
+      asked.push(usage);
+      return usage
+        ? Response.json({ detail: [{ msg: "Extra inputs are not permitted" }] }, { status })
+        : Response.json({ choices: [{ message: { content: "ok" } }] });
+    });
+    const ask = () =>
+      Array.fromAsync(
+        openAICompatible.streamChat(
+          { baseUrl: `http://strict-${status}.test/v1` },
+          { model: "m", messages: [] },
+        ),
+      );
+    expect(join(await ask(), "text")).toBe("ok");
+    expect(join(await ask(), "text")).toBe("ok");
+    expect(asked).toEqual([true, false, false]);
+  });
+
+  it("still reports a bad request that has nothing to do with usage", async () => {
+    await expect(Array.fromAsync(chat("/error 400"))).rejects.toMatchObject({
+      status: 400,
+      message: "Mock failure",
+    });
+    // The server is not remembered as one that refuses usage.
+    expect((await Array.fromAsync(chat("hi"))).at(-1)).toHaveProperty("usage");
   });
 
   it("accepts a complete answer from a server that ignores streaming", async () => {

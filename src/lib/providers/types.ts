@@ -26,11 +26,21 @@ export interface ChatRequest {
   maxTokens?: number;
 }
 
+/** Tokens as the provider counts them. */
+export interface Usage {
+  /** Tokens sent: the system prompt, the conversation and attachments. */
+  input: number;
+  /** Tokens received, including reasoning. */
+  output: number;
+}
+
 export interface ChatDelta {
   text?: string;
   reasoning?: string;
   /** Set on the last delta when the server reports why it stopped, such as "length". */
   finishReason?: string;
+  /** The total for this reply so far. A later value replaces an earlier one. */
+  usage?: Usage;
 }
 
 /** Everything the app needs from an LLM API. Implement this to support a new kind of provider. */

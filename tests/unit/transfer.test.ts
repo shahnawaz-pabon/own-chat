@@ -6,6 +6,7 @@ import { exportChats, mergeChats, parseImport } from "@/lib/transfer";
 const chat: Chat = {
   ...createChat("m"),
   title: "A",
+  usage: { input: 12, output: 3 },
   messages: [
     createMessage("user", {
       content: "q",
@@ -40,6 +41,8 @@ describe("export and import", () => {
     [file({ version: 2 }), "newer version"],
     [file({ chats: "x" }), "damaged"],
     [file({ chats: [{ ...chat, title: 5 }] }), "title"],
+    [file({ chats: [{ ...chat, usage: 5 }] }), "usage"],
+    [file({ chats: [{ ...chat, usage: { input: -1, output: 3 } }] }), "input"],
     [file({ chats: [{ ...chat, messages: [{ ...chat.messages[0], role: "system" }] }] }), "role"],
     [
       file({

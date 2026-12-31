@@ -91,6 +91,10 @@ async function handle(request, response) {
   response.write(
     `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason }] })}\n\n`,
   );
+  if (options.stream_options?.include_usage) {
+    const usage = { prompt_tokens: 1000, completion_tokens: 50, total_tokens: 1050 };
+    response.write(`data: ${JSON.stringify({ choices: [], usage })}\n\n`);
+  }
   response.end("data: [DONE]\n\n");
 }
 
