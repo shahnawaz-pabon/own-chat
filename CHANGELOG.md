@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - A button and a shortcut (Alt+Shift+B) that hide the chat list and give its space to the chat
