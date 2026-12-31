@@ -20,10 +20,6 @@ test("the chosen theme is kept after a reload", async ({ page }) => {
 test("Settings links to ways to support the project", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("link", { name: "Buy me a coffee" })).toHaveAttribute(
-    "href",
-    "https://www.buymeacoffee.com/shahnawazhossan",
-  );
   await expect(page.getByRole("link", { name: "Support me on Ko-fi" })).toHaveAttribute(
     "href",
     "https://ko-fi.com/mdshahnawazhossan",

@@ -79,9 +79,6 @@ export function SettingsDialog({ onClose, onShowShortcuts }: SettingsDialogProps
             can help keep it going.
           </p>
           <p className="flex flex-wrap gap-x-6 gap-y-2">
-            <SupportLink href="https://www.buymeacoffee.com/shahnawazhossan">
-              Buy me a coffee
-            </SupportLink>
             <SupportLink href="https://ko-fi.com/mdshahnawazhossan">
               Support me on Ko-fi
             </SupportLink>
