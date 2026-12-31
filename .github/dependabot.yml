@@ -6,6 +6,10 @@ updates:
     # Gives the community time to notice a compromised release. Security updates are not delayed.
     cooldown: { default-days: 5 }
     commit-message: { prefix: chore, include: scope }
+    # The types must match the Node.js version in .nvmrc, so raise both together by hand.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       next-and-react:
         patterns: [next, react, react-dom, "@types/react", "@types/react-dom"]
