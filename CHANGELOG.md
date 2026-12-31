@@ -10,6 +10,10 @@ All notable changes to this project are listed here. The format follows
 
 - Ways to support the project, in Settings, the README and `npm fund`
 
+### Fixed
+
+- Scrolling up while a reply arrives is no longer ignored in Safari
+
 ## [0.1.1] - 2026-12-29
 
 ### Changed

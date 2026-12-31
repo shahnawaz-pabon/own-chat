@@ -1,13 +1,20 @@
 "use client";
 
 import { ArrowDown } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type WheelEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Chat } from "@/lib/chat";
 import { MessageItem } from "./MessageItem";
 
 /** Within this many pixels of the end, the view follows new text. */
 const FOLLOW_DISTANCE = 60;
+
+/** Leaves the view alone when it is already at the end. Returns the new position. */
+function scrollToEnd(element: HTMLElement) {
+  const end = element.scrollHeight - element.clientHeight;
+  if (Math.abs(end - element.scrollTop) >= 1) element.scrollTop = element.scrollHeight;
+  return element.scrollTop;
+}
 
 export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -29,8 +36,13 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
     // Growing text also widens the distance, so only an upward scroll stops following.
     if (element.scrollTop < lastTop.current - 1) change(distance < 2);
-    else if (distance < FOLLOW_DISTANCE) change(true);
+    else if (element.scrollTop > lastTop.current && distance < FOLLOW_DISTANCE) change(true);
     lastTop.current = element.scrollTop;
+  };
+
+  // Safari animates the wheel, and moving the view cancels that before any scroll is reported.
+  const onWheel = (event: WheelEvent) => {
+    if (event.deltaY < 0 && !event.ctrlKey && event.currentTarget.scrollTop > 0) change(false);
   };
 
   // Sending a message returns to the end, wherever the reader was.
@@ -51,10 +63,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
       follow.current = true;
     }
     const scrolledUp = element.scrollTop < lastTop.current - 1;
-    if (follow.current && (sent || !scrolledUp)) {
-      element.scrollTop = element.scrollHeight;
-      lastTop.current = element.scrollTop;
-    }
+    if (follow.current && (sent || !scrolledUp)) lastTop.current = scrollToEnd(element);
   });
 
   // Formulas, highlighted code and images can also grow after they were rendered.
@@ -65,7 +74,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
     const observer = new ResizeObserver(() => {
       // The reader may have just scrolled up, before the browser has reported it.
       const scrolledUp = element.scrollTop < lastTop.current - 1;
-      if (follow.current && !scrolledUp) element.scrollTop = element.scrollHeight;
+      if (follow.current && !scrolledUp) lastTop.current = scrollToEnd(element);
     });
     observer.observe(content);
     return () => observer.disconnect();
@@ -76,6 +85,7 @@ export function Transcript({ chat, busy }: { chat: Chat; busy: boolean }) {
       <section
         ref={scroller}
         onScroll={onScroll}
+        onWheel={onWheel}
         aria-label="Conversation"
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
         tabIndex={0}
