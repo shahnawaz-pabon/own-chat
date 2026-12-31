@@ -1,6 +1,7 @@
 /**
  * A small OpenAI-compatible server for tests. The last user message picks the behaviour:
- * "/error 429", "/slow", "/reasoning", "/think", "/markdown", "/break" and "/echo". Anything else gets a greeting.
+ * "/error 429", "/slow", "/reasoning", "/think", "/markdown", "/break", "/filter" and "/echo".
+ * Anything else gets a greeting.
  */
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -86,8 +87,9 @@ async function handle(request, response) {
     send({ content: piece });
     await sleep(prompt.startsWith("/slow") ? 50 : 1);
   }
+  const finish_reason = prompt.startsWith("/filter") ? "content_filter" : "stop";
   response.write(
-    `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`,
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason }] })}\n\n`,
   );
   response.end("data: [DONE]\n\n");
 }

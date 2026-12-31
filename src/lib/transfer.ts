@@ -66,6 +66,7 @@ function toMessage(source: Json): Message {
     createdAt: isTime,
     model: optional(isText),
     truncated: optional((value) => typeof value === "boolean"),
+    filtered: optional((value) => typeof value === "boolean"),
   });
   const attachments =
     source.attachments === undefined ? [] : list(source.attachments).map(toAttachment);
