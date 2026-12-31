@@ -90,6 +90,22 @@ test("says when a content filter stopped the reply", async ({ page }) => {
   await expect(replies(page)).toContainText("content filter stopped this reply");
 });
 
+test("adds up the tokens of a chat, including replaced replies", async ({ page }) => {
+  const usage = page.getByText(/^Tokens used in this chat/);
+  await expect(composer(page)).toBeVisible();
+  await expect(usage).toBeHidden();
+  await send(page, "Hi");
+  await expect(usage).toHaveText("Tokens used in this chat: 1,050 (1,000 sent, 50 received)");
+  await replies(page).getByRole("button", { name: "Regenerate" }).click();
+  await expect(usage).toHaveText("Tokens used in this chat: 2,100 (2,000 sent, 100 received)");
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.getByRole("button", { name: "Hi", exact: true }).click();
+  await expect(usage).toContainText("2,100");
+  await page.getByRole("button", { name: "New chat" }).click();
+  await expect(usage).toBeHidden();
+});
+
 test("keeps the text when the connection drops", async ({ page }) => {
   await send(page, "/break");
   await expect(replies(page)).toContainText("The connection dropped before the reply finished");

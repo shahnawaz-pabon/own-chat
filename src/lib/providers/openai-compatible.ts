@@ -7,6 +7,7 @@ import {
   type Endpoint,
   type ModelInfo,
   type ProviderAdapter,
+  type Usage,
 } from "./types";
 
 type Json = Record<string, unknown>;
@@ -75,10 +76,20 @@ function toModel(value: unknown): ModelInfo[] {
   ];
 }
 
+function toUsage(value: unknown): Usage | undefined {
+  if (!isObject(value)) return undefined;
+  const input = asNumber(value.prompt_tokens);
+  const output = asNumber(value.completion_tokens);
+  if (input === undefined && output === undefined) return undefined;
+  return { input: input ?? 0, output: output ?? 0 };
+}
+
 function toDelta(event: unknown): ChatDelta | null {
   if (!isObject(event)) return null;
+  const usage = toUsage(event.usage);
   const choice = asList(event.choices)[0];
-  if (!isObject(choice)) return null;
+  // Usage usually arrives last, in an event without choices.
+  if (!isObject(choice)) return usage ? { usage } : null;
   // Some servers ignore `stream` and answer with a complete message.
   const delta = isObject(choice.delta) ? choice.delta : choice.message;
   const source = isObject(delta) ? delta : {};
@@ -86,6 +97,7 @@ function toDelta(event: unknown): ChatDelta | null {
     text: asString(source.content),
     reasoning: asString(source.reasoning_content) ?? asString(source.reasoning),
     finishReason: asString(choice.finish_reason),
+    usage,
   };
 }
 
@@ -108,6 +120,34 @@ async function* readReply(body: ReadableStream<Uint8Array>, signal?: AbortSignal
   }
 }
 
+/** Servers that refused a request because it asked for token usage. */
+const withoutUsage = new Set<string>();
+
+async function requestReply(endpoint: Endpoint, request: ChatRequest, signal?: AbortSignal) {
+  const post = (usage: boolean) =>
+    fetch(`${endpoint.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers(endpoint) },
+      body: JSON.stringify({
+        model: request.model,
+        messages: request.messages,
+        stream: true,
+        stream_options: usage ? { include_usage: true } : undefined,
+        temperature: request.temperature,
+        max_tokens: request.maxTokens,
+      }),
+      signal,
+    });
+
+  if (withoutUsage.has(endpoint.baseUrl)) return post(false);
+  const response = await post(true);
+  if (response.status !== 400 && response.status !== 422) return response;
+  // Strict servers refuse fields they do not know, and rarely say which one. Ask again without it.
+  const retry = await post(false);
+  if (retry.ok) withoutUsage.add(endpoint.baseUrl);
+  return retry;
+}
+
 export const openAICompatible: ProviderAdapter = {
   async listModels(endpoint, signal) {
     const response = await check(
@@ -118,20 +158,7 @@ export const openAICompatible: ProviderAdapter = {
   },
 
   async *streamChat(endpoint: Endpoint, request: ChatRequest, signal?: AbortSignal) {
-    const response = await check(
-      await fetch(`${endpoint.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...headers(endpoint) },
-        body: JSON.stringify({
-          model: request.model,
-          messages: request.messages,
-          stream: true,
-          temperature: request.temperature,
-          max_tokens: request.maxTokens,
-        }),
-        signal,
-      }),
-    );
+    const response = await check(await requestReply(endpoint, request, signal));
 
     if (!response.headers.get("Content-Type")?.includes("text/event-stream")) {
       const delta = readDelta(await response.json());

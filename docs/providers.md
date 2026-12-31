@@ -13,6 +13,7 @@ screen and connection settings pick it up from there.
    - `listModels` returns the models a user can choose from. Set `images` only when the API says
      whether a model accepts them.
    - `streamChat` yields text and reasoning as they arrive, and stops when `signal` is aborted.
+     Yield `usage` too when the API reports tokens.
 2. Throw `ApiError` when the server answers with a failure. Let network errors from `fetch` through
    unchanged, because the app works out their cause later.
 3. Use the adapter in a preset.

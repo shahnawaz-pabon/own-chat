@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The tokens used in a chat, below the message box, for providers that report them
+
 ### Fixed
 
 - An error that a server sends with status 200 instead of a stream is now explained, not shown as an

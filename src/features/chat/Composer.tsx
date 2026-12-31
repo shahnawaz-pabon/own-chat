@@ -10,9 +10,10 @@ import {
   readAttachment,
   type Attachment,
 } from "@/lib/attachments";
-import { useChats } from "@/state/chats";
+import { useChats, useCurrentChat } from "@/state/chats";
 import { AttachmentList } from "./AttachmentList";
 import { PromptInput } from "./PromptInput";
+import { TokenUsage } from "./TokenUsage";
 
 interface ComposerProps {
   model: string;
@@ -25,6 +26,7 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [problem, setProblem] = useState("");
   const { send, stop, currentId, streaming } = useChats();
+  const usage = useCurrentChat()?.usage;
   const busy = currentId !== null && streaming.has(currentId);
   const input = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -155,6 +157,7 @@ export function Composer({ model, allowImages, focusOnMount }: ComposerProps) {
           )}
         </div>
       </div>
+      {usage && <TokenUsage usage={usage} />}
     </form>
   );
 }

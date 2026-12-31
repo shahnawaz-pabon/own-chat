@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import {
+  addUsage,
   createChat,
   createMessage,
   titleFrom,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/chat";
 import type { Attachment } from "@/lib/attachments";
 import { explain } from "@/lib/errors";
+import type { Usage } from "@/lib/providers/types";
 import { splitThinking } from "@/lib/stream/think";
 import { findModel } from "./models";
 import { connect, useConnections } from "./connections";
@@ -89,6 +91,7 @@ export const useChats = create<ChatStore>()((set, get) => {
     };
     let truncated = false;
     let filtered = false;
+    let usage: Usage | undefined;
     let drawnAt = 0;
     let result: Partial<Message> = { status: undefined };
 
@@ -105,6 +108,7 @@ export const useChats = create<ChatStore>()((set, get) => {
         separate += delta.reasoning ?? "";
         truncated ||= delta.finishReason === "length";
         filtered ||= delta.finishReason === "content_filter";
+        usage = delta.usage ?? usage;
         if (Date.now() - drawnAt >= DRAW_INTERVAL) {
           drawnAt = Date.now();
           updateMessage(chatId, message.id, written());
@@ -125,6 +129,9 @@ export const useChats = create<ChatStore>()((set, get) => {
         filtered: filtered || undefined,
         ...result,
       });
+      const spent = usage;
+      if (spent)
+        update(chatId, (current) => ({ ...current, usage: addUsage(current.usage, spent) }));
       set(({ streaming }) => {
         const next = new Set(streaming);
         next.delete(chatId);

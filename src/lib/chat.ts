@@ -1,7 +1,7 @@
 import { quoteFile, type Attachment } from "./attachments";
 import type { Failure } from "./errors";
 import { newId } from "./id";
-import type { ApiMessage, ContentPart } from "./providers/types";
+import type { ApiMessage, ContentPart, Usage } from "./providers/types";
 
 export interface Message {
   id: string;
@@ -35,6 +35,8 @@ export interface Chat extends ChatOptions {
   model: string;
   createdAt: number;
   updatedAt: number;
+  /** Every token the provider reported, including those of replies that were replaced later. */
+  usage?: Usage;
   messages: Message[];
 }
 
@@ -45,6 +47,13 @@ export function createChat(model: string): Chat {
 
 export function createMessage(role: Message["role"], fields: Partial<Message> = {}): Message {
   return { id: newId(), role, content: "", createdAt: Date.now(), ...fields };
+}
+
+export function addUsage(total: Usage | undefined, reply: Usage): Usage {
+  return {
+    input: (total?.input ?? 0) + reply.input,
+    output: (total?.output ?? 0) + reply.output,
+  };
 }
 
 export function titleFrom(text: string): string {
