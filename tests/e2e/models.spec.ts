@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { composer, openConnected, replies, send } from "./helpers";
+import { expect } from "@playwright/test";
+import { composer, openConnected, replies, send, test } from "./helpers";
 
 test.beforeEach(({ page }) => openConnected(page));
 

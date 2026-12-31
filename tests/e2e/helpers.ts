@@ -1,4 +1,15 @@
-import type { Page } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
+
+/** The addresses that the setup screen checks. */
+export const LOCAL_ADDRESSES = /^http:\/\/localhost:(11434|1234|8000)\//;
+
+/** Hides servers that really run on this computer, so that they cannot change a result. */
+export const test = base.extend({
+  page: async ({ page }, run) => {
+    await page.route(LOCAL_ADDRESSES, (route) => route.abort("connectionrefused"));
+    await run(page);
+  },
+});
 
 export const SERVER = "http://127.0.0.1:4010/v1";
 

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { composer, openConnected, replies, send, SERVER } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { composer, openConnected, replies, send, SERVER, test } from "./helpers";
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -24,7 +24,7 @@ test.describe("at 320 pixels wide", () => {
     await expect(replies(page).getByRole("table")).toBeVisible();
     expect(await overflow(page)).toBe(0);
     await expect(page.getByRole("button", { name: "Settings" })).toBeInViewport();
-    await page.getByRole("button", { name: "Open chat list" }).tap();
+    await page.getByRole("button", { name: "Show chats" }).tap();
     const chats = page.getByRole("dialog", { name: "Chats" });
     await expect(chats.getByRole("listitem")).toHaveCount(1);
     await chats.getByRole("button", { name: "New chat" }).tap();

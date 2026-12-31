@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { IconButton } from "./Button";
 
 interface DialogProps {
+  id?: string;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -13,7 +14,7 @@ interface DialogProps {
 }
 
 /** A modal built on the native dialog element. Render it only while it should be open. */
-export function Dialog({ title, onClose, children, placement = "center" }: DialogProps) {
+export function Dialog({ id, title, onClose, children, placement = "center" }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -36,6 +37,7 @@ export function Dialog({ title, onClose, children, placement = "center" }: Dialo
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- backdrop click; Escape and the close button do the same
     <dialog
       ref={ref}
+      id={id}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

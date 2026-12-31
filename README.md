@@ -1,10 +1,14 @@
 # Own Chat
 
-A chat app for any OpenAI-compatible API: OpenRouter, Ollama, LM Studio, DeepSeek, vLLM and others.
-Bring your own key or server. There is no account and no tracking, and your chats stay in your
-browser.
+**A simple chat app for any OpenAI-compatible model, local or hosted, with no account, no tracking and
+no server that stores your chats.**
+
+It works with OpenRouter, Ollama, LM Studio, DeepSeek, vLLM and others. Bring your own key or server.
+Your chats stay in your browser.
 
 **[Open the app](https://shahnawaz-pabon.github.io/own-chat/)** · **[Support the project ☕](#support-the-project)**
+
+![Own Chat finds Ollama, connects with one click and streams a reply with code](docs/images/demo.gif)
 
 ![A chat with a formula, a table and highlighted code](docs/images/chat-light.png)
 
@@ -15,6 +19,8 @@ browser.
 | :--------------------------------------: | :-------------------------------------------: |
 | ![Dark theme](docs/images/chat-dark.png) | ![Choosing a provider](docs/images/setup.png) |
 
+![The chat list is hidden](docs/images/sidebar-hidden.png)
+
 <img src="docs/images/mobile.png" alt="Own Chat on a phone" width="300">
 
 </details>
@@ -23,7 +29,8 @@ browser.
 
 - Streaming replies that you can stop or regenerate, and messages that you can edit and resend
 - Markdown, tables, LaTeX, highlighted code with copy buttons, and a separate view for reasoning
-- Chat history with search, rename, delete, export and import
+- Chat history with search, rename, delete, export and import, in a sidebar that you can hide
+- One-click setup for Ollama, LM Studio and vLLM when they run on your computer
 - Model picker, system prompt, temperature and max tokens for each chat
 - Text attachments, and images for models that accept them
 - Light and dark themes, a mobile layout and keyboard shortcuts (Alt+Shift+H lists them)
@@ -63,6 +70,17 @@ docker compose exec ollama ollama pull llama3.2
 
 To serve the app from a sub-path, build the image yourself with
 `docker build --build-arg BASE_PATH=/chat -t own-chat .`
+
+### As one file
+
+[Download the app as one file](https://github.com/shahnawaz-pabon/own-chat/releases/latest/download/own-chat.html)
+and open it in your browser. There is nothing to install, and the app itself works offline. You only
+need a connection for models that run elsewhere.
+
+- **Ollama** does not accept pages opened from a file, so use npx or Docker for it. LM Studio works
+  with **CORS** turned on.
+- Some browsers let other HTML files on your computer read what this one stores. Leave **Remember
+  me** off if you open files that you do not trust.
 
 ## Set up a provider
 
@@ -144,11 +162,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and conventions, and
 
 ## Releases
 
-For maintainers. The site and the Docker image are published automatically, and the npm package by
-hand.
+See the [changelog](CHANGELOG.md) for what is new in each version.
+
+The rest is for maintainers. The site, the Docker image and the single file are published
+automatically, and the npm package by hand.
 
 1. On a branch, run `npm run release:prepare 1.2.3`, then open and merge a pull request.
-2. Create the GitHub release. This deploys the public site and publishes the Docker image:
+2. Create the GitHub release. This deploys the public site, publishes the Docker image and attaches
+   the single file:
 
    ```bash
    gh release create v1.2.3 --target main --title v1.2.3 --generate-notes
@@ -174,6 +195,14 @@ hand.
 
 A version on npm cannot be replaced, so fix mistakes with a new version. If npm shows a new version as
 staged, approve it under **Staged Packages** on npmjs.com.
+
+### GitHub topics
+
+Topics help people find the repository. Set them once, under **About** on the repository page or with:
+
+```bash
+gh repo edit shahnawaz-pabon/own-chat --add-topic ollama,openrouter,llm,chat-ui,self-hosted,openai-compatible,privacy
+```
 
 ## License
 

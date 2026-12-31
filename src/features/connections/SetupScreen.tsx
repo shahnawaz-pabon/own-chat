@@ -7,6 +7,7 @@ import { hello } from "@/features/motion/animations";
 import { Lottie } from "@/features/motion/Lottie";
 import { OFFERED_PRESETS, type PresetId } from "@/lib/providers/presets";
 import { ConnectionForm } from "./ConnectionForm";
+import { LocalServers } from "./LocalServers";
 import { PresetPicker } from "./PresetPicker";
 
 const PROMISES = [
@@ -47,6 +48,7 @@ export function SetupScreen({ onDone }: { onDone: () => void }) {
         </div>
         {/* As tall as the longest form, so the box keeps its size when the provider changes. */}
         <div className="flex min-h-[32.5rem] flex-col gap-3 rounded-3xl border border-line bg-panel p-3.5 shadow-lift sm:p-5 @min-[33rem]:min-h-[27.5rem] tall:min-h-[35rem] tall:gap-4 tall:p-4 @min-[33rem]:tall:min-h-[30rem]">
+          <LocalServers onDone={onDone} />
           <PresetPicker value={preset} onChange={setPreset} />
           <ConnectionForm key={preset} preset={preset} onDone={onDone} />
         </div>

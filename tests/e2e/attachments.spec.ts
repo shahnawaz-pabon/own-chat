@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openConnected, replies, send } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { openConnected, replies, send, test } from "./helpers";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",

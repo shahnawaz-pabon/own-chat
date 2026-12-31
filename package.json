@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/csp.mjs",
+    "build:single": "node scripts/build-single.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "build:pages": "BASE_PATH=/own-chat npm run build",
     "lint": "oxlint --type-aware --deny-warnings",
@@ -17,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
+    "demo:record": "node scripts/record-demo.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
@@ -63,6 +65,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "lint-staged": {

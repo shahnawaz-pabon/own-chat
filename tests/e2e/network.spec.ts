@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { composer, openConnected, replies, send, SERVER } from "./helpers";
+import { expect } from "@playwright/test";
+import { composer, openConnected, replies, send, SERVER, test } from "./helpers";
 
 test("contacts only this site and the chosen provider", async ({ page, baseURL }) => {
   const allowed = [new URL(baseURL ?? "").origin, new URL(SERVER).origin];

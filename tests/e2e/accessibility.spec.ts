@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { composer, openConnected, replies, send } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { composer, openConnected, replies, send, test } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -25,6 +25,18 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page);
     });
 
+    test("the offer of a local server has no violations", async ({ page }) => {
+      await page.route(/localhost:11434/, (route) =>
+        route.fulfill({
+          headers: { "Access-Control-Allow-Origin": "*" },
+          json: { data: [{ id: "llama3.2" }] },
+        }),
+      );
+      await page.goto("./");
+      await expect(page.getByRole("group", { name: "Ollama" })).toBeVisible();
+      await check(page);
+    });
+
     test("a chat has no violations", async ({ page }) => {
       await openConnected(page);
       await check(page);
@@ -35,6 +47,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(replies(page).last().locator("code span[style]").first()).toBeAttached();
       await send(page, "/error 401");
       await expect(page.locator("main").getByText("API key is missing")).toBeVisible();
+      await check(page);
+    });
+
+    test("a hidden and an open chat list have no violations", async ({ page }) => {
+      await openConnected(page);
+      await page.getByRole("button", { name: "Hide chats" }).click();
+      await check(page);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await check(page);
+      await page.getByRole("button", { name: "Show chats" }).click();
+      await expect(page.getByRole("dialog", { name: "Chats" })).toBeVisible();
       await check(page);
     });
 

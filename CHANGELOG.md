@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- A button and a shortcut (Alt+Shift+B) that hide the chat list and give its space to the chat
+- The app as one HTML file that opens without a server or an installation, attached to each release
+- The setup screen finds Ollama, LM Studio and vLLM on your computer and connects with one click. The
+  public site only looks for them when you ask it to
+- A short demo in the README
 - Ways to support the project, in Settings, the README and `npm fund`
 
 ### Fixed

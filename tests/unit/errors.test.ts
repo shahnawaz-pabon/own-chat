@@ -43,6 +43,12 @@ describe("network failures", () => {
       "OLLAMA_ORIGINS=https://chat.test ollama serve",
     );
   });
+
+  it.each(["null", "file://"])("does not suggest allowing a page from disk (%s)", (pageOrigin) => {
+    const changed = { ...facts, pageOrigin, reachable: true };
+    expect(explainNetworkFailure(ollama, changed).fix).toBe("npx own-chat");
+    expect(explainNetworkFailure(custom, changed).fix).toBe(`--allowed-origins '["null"]'`);
+  });
 });
 
 describe("API failures", () => {
